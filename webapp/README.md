@@ -66,6 +66,21 @@ npm install
 
 ファイルがない場合は `setup-db` 実行時に警告を出してスキップします（異体字検索は無効になります）。
 
+#### 追加の異体字ペア（任意）
+
+NIHU テーブル以外の異体字ペアを、環境変数 `KRM_ITAIJI_JSON`（カンマ区切りで複数可）で追加できます。
+形式は `[{"c1":"字A","c2":"字B"}, ...]` のペアリストで、`setup-db` 実行時に NIHU のグループへ統合されます
+（同じ字を含むグループは1つに合流し、新規グループの `group_id` は `X0001` 形式）。
+
+```bash
+KRM_ITAIJI_JSON=/path/to/sbgy-dhsjr/itaiji_krm_search.json npm run setup-db
+```
+
+- `itaiji_krm_search.json`（`sbgy-dhsjr` リポジトリ）は、KRM 見出しの IDS 表記と集韻の字を結ぶ検索用ペア（例: `⿰■或` ↔ `𢨋`）。
+- `krm_main.tsv` の欠字は `■`（U+25A0）、`krm_headword_chars.tsv` では `〓`（U+3013）で表記されるため、両方を登録している。
+- `better-sqlite3` はビルド時の Node に依存する。`NODE_MODULE_VERSION` エラーが出たら、`node_modules` をビルドしたバージョンの Node で実行する。
+- `setup-db` は冒頭で既存の `data/krm_app.db` を削除する。失敗に備え、必要なら事前にバックアップを取ること。
+
 **6. アプリ用DBを生成（FTS5インデックス付き）**
 
 ```bash
@@ -154,6 +169,17 @@ Ctrl+C
 フレーズ置換パターンの全列挙（例：「人体」「人體」の2パターン）は
 文字数に対して指数的に増加するため採用しない。
 この方針は `lib/itaiji.ts` の `expandQueryWithItaiji` 関数コメントに記載している。
+
+### IDS 見出しの検索
+
+見出しに `⿰■或` のような IDS（U+2FF0–2FFF）や `■`・`〓` を含む語は、FTS5 の `unicode61` では記号が区切り文字として捨てられ、
+構成字（例: `或`）だけのフレーズ検索になってノイズが増える。そのため KRM の異体字検索（`itaiji=1`）では次のように扱う。
+
+- 展開結果のうち IDS 語は FTS5 に渡さず、`krm_main.hanzi_entry` との完全一致で引く（`lib/db.ts` の `isIdsTerm` / `exactTerms`）。
+- クエリ全体が IDS 語のとき（例: `⿰■或` を直接入力）は、1字ずつに分解せず全体で `itaiji_groups` を引く。
+  グループ未登録の IDS 語は、その語自体の完全一致のみ。
+- TSJ は従来どおり（IDS 語も FTS5 経由）。
+- IDS 語を含む検索結果は `entry_id` 順（それ以外は FTS5 の `rank` 順）。
 
 ### ソースコードのライセンス
 

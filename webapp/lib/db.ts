@@ -16,8 +16,33 @@ export function getDb(): Database.Database {
   return _db;
 }
 
-export function searchEntries(query: string, limit = 50, offset = 0): SearchResult[] {
+// IDS 記号（U+2FF0–2FFF）や ■〓 を含む語は unicode61 で区切り文字扱いとなり、
+// FTS フレーズ検索では構成字だけに化けてノイズが増える。そのため hanzi_entry の完全一致で引く。
+export function isIdsTerm(t: string): boolean {
+  return /[\u2FF0-\u2FFF\u25A0\u3013]/.test(t);
+}
+
+function exactClause(exact: string[]): string {
+  return exact.map(() => '?').join(',');
+}
+
+export function searchEntries(query: string, limit = 50, offset = 0, exactTerms: string[] = []): SearchResult[] {
   const db = getDb();
+  if (exactTerms.length > 0) {
+    const where = query
+      ? `m.entry_id IN (SELECT entry_id FROM krm_fts WHERE krm_fts MATCH ?) OR m.hanzi_entry IN (${exactClause(exactTerms)})`
+      : `m.hanzi_entry IN (${exactClause(exactTerms)})`;
+    const params: (string | number)[] = query ? [query, ...exactTerms] : [...exactTerms];
+    return db.prepare(`
+      SELECT m.entry_id, m.hanzi_entry, m.volume_name, m.radical_name,
+             substr(m.definition, 1, 80) as definition_snippet,
+             'KRM' as source_id
+      FROM krm_main m
+      WHERE ${where}
+      ORDER BY m.entry_id
+      LIMIT ? OFFSET ?
+    `).all(...params, limit, offset) as SearchResult[];
+  }
   // FTS5 search
   const stmt = db.prepare(`
     SELECT m.entry_id, m.hanzi_entry, m.volume_name, m.radical_name,
@@ -76,8 +101,16 @@ export function countTSJ(ftsQuery: string, expandedTerms: string[] | null): numb
   return row.cnt;
 }
 
-export function countEntries(query: string): number {
+export function countEntries(query: string, exactTerms: string[] = []): number {
   const db = getDb();
+  if (exactTerms.length > 0) {
+    const where = query
+      ? `m.entry_id IN (SELECT entry_id FROM krm_fts WHERE krm_fts MATCH ?) OR m.hanzi_entry IN (${exactClause(exactTerms)})`
+      : `m.hanzi_entry IN (${exactClause(exactTerms)})`;
+    const params: string[] = query ? [query, ...exactTerms] : [...exactTerms];
+    const row = db.prepare(`SELECT COUNT(*) as cnt FROM krm_main m WHERE ${where}`).get(...params) as { cnt: number };
+    return row.cnt;
+  }
   const row = db.prepare(
     `SELECT COUNT(*) as cnt FROM krm_fts WHERE krm_fts MATCH ?`
   ).get(query) as { cnt: number };

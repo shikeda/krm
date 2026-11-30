@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { isIdsTerm } from './db';
 
 /**
  * itaiji_groups テーブルから、指定した1文字と同グループの全文字リストを返す。
@@ -39,6 +40,11 @@ export function getItaijiGroup(db: Database.Database, char: string): string[] {
  * 例: "人体" → ["人", "体", "體"]  (人はグループ未登録)
  */
 export function expandQueryWithItaiji(db: Database.Database, query: string): string[] {
+  // クエリ全体が IDS 見出し（例: ⿰■或）のときは、1字ずつに分解せず全体で引く。
+  // グループ登録があればその全メンバー、なければクエリそのものだけを返す。
+  const trimmed = query.trim();
+  if (isIdsTerm(trimmed)) return getItaijiGroup(db, trimmed);
+
   const seen = new Set<string>();
   const result: string[] = [];
 

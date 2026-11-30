@@ -134,7 +134,56 @@ if (fs.existsSync(ITAIJI_TSV)) {
     }
     return count;
   });
-  const inserted = insertAll();
+  let inserted = insertAll();
+
+  // 追加の異体字ペアJSON（[{"c1":"A","c2":"B"}, ...]）を既存グループに統合する。
+  // 環境変数 KRM_ITAIJI_JSON にカンマ区切りでパス指定。未指定なら何もしない。
+  const extraPaths = (process.env.KRM_ITAIJI_JSON ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  if (extraPaths.length > 0) {
+    const parent = new Map<string, string>();
+    const find = (x: string): string => {
+      if (!parent.has(x)) parent.set(x, x);
+      let r = x;
+      while (parent.get(r) !== r) r = parent.get(r)!;
+      parent.set(x, r);
+      return r;
+    };
+    const union = (a: string, b: string) => {
+      const ra = find(a), rb = find(b);
+      if (ra !== rb) parent.set(rb, ra);
+    };
+    const existing = dst.prepare(`SELECT group_id, char, unicode_hex FROM itaiji_groups`)
+      .all() as { group_id: string; char: string; unicode_hex: string }[];
+    const charGroup = new Map<string, string>();
+    const charHex = new Map<string, string>();
+    for (const r of existing) {
+      if (!charGroup.has(r.char)) charGroup.set(r.char, r.group_id);
+      charHex.set(r.char, r.unicode_hex);
+      union('G:' + r.group_id, 'C:' + r.char);
+    }
+    for (const p of extraPaths) {
+      const pairs = JSON.parse(fs.readFileSync(p, 'utf-8')) as { c1: string; c2: string }[];
+      for (const { c1, c2 } of pairs) union('C:' + c1, 'C:' + c2);
+      console.log(`  merged itaiji pairs: ${p} (${pairs.length})`);
+    }
+    const members = new Map<string, Set<string>>();
+    for (const k of [...parent.keys()]) {
+      if (!k.startsWith('C:')) continue;
+      const root = find(k);
+      if (!members.has(root)) members.set(root, new Set());
+      members.get(root)!.add(k.slice(2));
+    }
+    dst.exec(`DELETE FROM itaiji_groups`);
+    const rebuild = dst.transaction(() => {
+      let seq = 0, n = 0;
+      for (const set of members.values()) {
+        const gid = [...set].map(c => charGroup.get(c)).find(Boolean) ?? `X${String(++seq).padStart(4, '0')}`;
+        for (const c of set) { insertItaiji.run(gid, c, charHex.get(c) ?? ''); n++; }
+      }
+      return n;
+    });
+    inserted = rebuild();
+  }
   dst.exec(`CREATE INDEX IF NOT EXISTS idx_itaiji_char ON itaiji_groups(char)`);
   console.log(`  itaiji_groups: ${inserted} chars inserted`);
 } else {
