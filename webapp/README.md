@@ -48,6 +48,10 @@ foreach ($f in @("krm_main","krm_notes","krm_wakun","krm_pronunciations","krm_nd
 }
 ```
 
+> **TSVを更新したとき**: `krm.db` はTSVから自動では再生成されません。TSV（`krm_notes.tsv` など）を修正したら、
+> 既存の `krm.db` を削除（または退避）してこの手順2をやり直し、その後に手順6の `npm run setup-db` を実行してください。
+> `setup-db` は `krm.db` をコピーするだけなので、`krm.db` が古いままだとTSVの修正がアプリに反映されません。
+
 **3. webappの依存パッケージをインストール**
 
 ```bash
