@@ -50,6 +50,7 @@ dst.exec(`
     hanzi_entry,
     definition,
     wakun_forms,
+    wakun_hanzi,
     remarks,
     tokenize = 'unicode61'
   );
@@ -68,6 +69,29 @@ for (const w of wakuns) {
   wakunMap.get(w.entry_id)!.push(w.wakun_form);
 }
 
+// 和訓の漢字表記（wakun_standard_hanzi / variant_hanzi_for_wakun）。
+// 「ウヘニ（於）」「ツツシム（備）;ツツシム（俻）」の括弧内の字を取り出し、見出しの異体字
+// （例: 扵）に関係なく標準表記（於）や異体字表記からも和訓にたどり着けるようにする。
+// IDS・■〓を含む表記は unicode61 で構成字に化けるため除外（見出しは hanzi_entry の完全一致で引ける）。
+const wakunHanziMap = new Map<string, Set<string>>();
+const wakunHanziRows = dst.prepare(`
+  SELECT n.entry_id, w.wakun_standard_hanzi, w.variant_hanzi_for_wakun FROM krm_wakun w
+  JOIN krm_notes n ON w.definition_seq_id = n.definition_seq_id
+`).all() as { entry_id: string; wakun_standard_hanzi: string | null; variant_hanzi_for_wakun: string | null }[];
+for (const w of wakunHanziRows) {
+  for (const field of [w.wakun_standard_hanzi, w.variant_hanzi_for_wakun]) {
+    if (!field) continue;
+    for (const item of field.split(';')) {
+      const m = item.match(/[（(]([^）)]+)[）)]\s*$/);
+      if (!m) continue;
+      const h = m[1].trim();
+      if (!h || /[\u2FF0-\u2FFF\u25A0\u3013]/.test(h)) continue;
+      if (!wakunHanziMap.has(w.entry_id)) wakunHanziMap.set(w.entry_id, new Set());
+      wakunHanziMap.get(w.entry_id)!.add(h);
+    }
+  }
+}
+
 const remarksMap = new Map<string, string[]>();
 const remarksList = dst.prepare(`
   SELECT entry_id, remarks FROM krm_notes
@@ -78,12 +102,13 @@ for (const r of remarksList) {
   remarksMap.get(r.entry_id)!.push(r.remarks);
 }
 
-const insertFts = dst.prepare(`INSERT INTO krm_fts(entry_id, hanzi_entry, definition, wakun_forms, remarks) VALUES (?,?,?,?,?)`);
+const insertFts = dst.prepare(`INSERT INTO krm_fts(entry_id, hanzi_entry, definition, wakun_forms, wakun_hanzi, remarks) VALUES (?,?,?,?,?,?)`);
 const insertFtsMany = dst.transaction(() => {
   for (const e of entries) {
     const wForms   = (wakunMap.get(e.entry_id) ?? []).join(' ');
+    const wHanzi   = [...(wakunHanziMap.get(e.entry_id) ?? [])].join(' ');
     const remarksText = (remarksMap.get(e.entry_id) ?? []).join(' ');
-    insertFts.run(e.entry_id, e.hanzi_entry, e.definition ?? '', wForms, remarksText);
+    insertFts.run(e.entry_id, e.hanzi_entry, e.definition ?? '', wForms, wHanzi, remarksText);
   }
 });
 insertFtsMany();

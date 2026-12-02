@@ -141,6 +141,7 @@ Ctrl+C
 - 見出し字（hanzi_entry）
 - 定義文（definition_elements）
 - 和訓（wakun_elements）
+- 和訓の漢字表記（wakun_standard_hanzi・variant_hanzi_for_wakun の括弧内の字。例:「ウヘニ（於）」→「於」）。見出しが異体字（扵など）でも、標準表記（於）から和訓にたどり着ける。IDS・■〓を含む表記は対象外
 
 ※ `remarks`（編者注記）は現バージョンでは検索対象外です。
 
