@@ -252,7 +252,7 @@ The correspondence with *itaiji* was adjusted because *Myōgishō* headwords som
 | wakun_standard_hanzi        | Notation of the *wakun* using standard Hanzi. |
 | wakun_variant_in_hanzi      | Notation of a variant form of the *wakun* using standard Hanzi. |
 | variant_hanzi_for_wakun     | Notation of the *wakun* using *itaiji* (variant Hanzi forms). |
-| japan_knowledge_id          | If this *wakun* is confirmed to exist as a headword in the JapanKnowledge *Nihon Kokugo Daijiten* (2nd ed.), the alphanumeric part of its URL (from "20020" onward). If it cannot be confirmed as a headword, the literal string "null" (not an empty value). The field is never left empty, and "N/A" is not used. |
+| japan_knowledge_id          | If this *wakun* is confirmed to exist as a headword in the JapanKnowledge *Nihon Kokugo Daijiten* (2nd ed.), the alphanumeric part of its URL (from "20020" onward). If it cannot be confirmed as a headword, the literal string "null" (not an empty value). The field is never left empty, and "N/A" is not used. Note that in HDIC's TSJ (`TSJ_wakun.tsv`), the corresponding information is recorded in a column named `nikkoku_id`, which is per headword (KRM is per *wakun*), and whose convention for "cannot be confirmed as a headword" differs from KRM's. |
 
 ## krm_pronunciations
 
