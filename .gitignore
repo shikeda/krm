@@ -1,5 +1,6 @@
 # 元データ（読み取り専用・変更禁止）
 krm.db
+krm.db.bak_*
 
 # NIHU 異体漢字対応テーブル（CC-BY 4.0 第三者データ・別途入手）
 # 入手先: https://www.bridge.nihu.jp/researchdata/file/20221125_ITOBYb
