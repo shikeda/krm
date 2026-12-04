@@ -246,7 +246,7 @@ ER図においては、`krm_notes`テーブルは`krm_main`テーブルと`entry
 | wakun_standard_hanzi         | 標準的な漢字による和訓表記。 |
 | wakun_variant_in_hanzi | 標準的な漢字による和訓の異形の表記。 |
 | variant_hanzi_for_wakun    | 異体字による和訓の表記。 |
-| japan_knowledge_id      | ジャパンナレッジ版『日本国語大辞典第二版』にこの和訓が見出しとして存在する場合に、そのURLの後半、20020から末尾までの英数字を記載する。見出しとして存在しない場合はnullと入力する。 |
+| japan_knowledge_id      | ジャパンナレッジ版『日本国語大辞典第二版』にこの和訓が見出しとして存在することを確認できる場合に、そのURLの後半、20020から末尾までの英数字を記載する。見出しとして確認できない場合は、文字列「null」を入力する（空値ではない）。空欄にはせず、「N/A」は使わない。 |
 
 ## krm_pronunciations
 
