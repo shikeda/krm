@@ -157,7 +157,7 @@ function KrmEntryView({ entry }: { entry: EntryDetail }) {
                       {w.wakun_standard_hanzi}
                     </td>
                     <td className="px-3 py-2 border-b border-gray-100 text-xs">
-                      {w.japan_knowledge_id ? (
+                      {w.japan_knowledge_id && w.japan_knowledge_id !== 'null' ? (
                         <a
                           href={`https://japanknowledge-com.ezoris.lib.hokudai.ac.jp/lib/display/?lid=${w.japan_knowledge_id}`}
                           target="_blank"
