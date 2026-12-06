@@ -7,9 +7,9 @@
 # anonymous Buddhist monk, the latter half of the 12th century.
 #
 # krm_wakun.tsv
-# Version: 1.2.52
+# Version: 1.2.53
 # Date: June 11, 2024
-# Last update : December 4, 2026
+# Last update : December 6, 2026
 #
 # This file is a new version of KRM_wakun.tsv with updated specifications.
 # The version number of KRM.tsv was 1.1.97, and it was last updated on March 17, 2025.
@@ -28257,7 +28257,7 @@ F23931_03	F23931_03	K08038841	䓵／蘛	サカユ	さかゆ	サカユ（䓵蘛�
 F23931_05	F23931_05	K08038841	䓵／蘛	サカリ	さかり	サカリ（䓵）			200201b67bfcT81pKcWz
 F23931_06	F23931_06	K08038841	䓵／蘛	サカユ	さかゆ	サカユ（䓵）			200201b4daf79qNEyXLa
 F23931_07	F23931_07	K08038841	䓵／蘛	下訓同	さかゆ	サカユ（蘛）			200201b4daf79qNEyXLa
-F23931_07b	F23931_07	K08038841	䓵／蘛	下訓同	さかゆ	サカリ（蘛）			200201b67bfcT81pKcWz
+F23931_07b	F23931_07	K08038841	䓵／蘛	下訓同	さかり	サカリ（蘛）			200201b67bfcT81pKcWz
 F23933_02	F23933_02	K08039131	𮑶／𦻛／蒸	ムス（LH）	むす	ムス（蒸）		ムス（𮑶）;ムス（𦻛）	20020414109el0Q0AMhS
 F23933_03	F23933_03	K08039131	𮑶／𦻛／蒸	ムシ物	むしもの	ムシモノ（蒸）		ムシモノ（𮑶）;ムシモノ（𦻛）	200204132f4c3cP7Zikh
 F23933_04	F23933_04	K08039131	𮑶／𦻛／蒸	カシク	かしく	カシク（蒸）		カシク（𮑶）;カシク（𦻛）	200200cf8d20b0Z81w21
