@@ -17,6 +17,7 @@
 | `finalize_krm_edit.py` | TSV編集後、Version/Last update欄の更新とJSON再生成をまとめて行う |
 | `validate_integrity.py` | クロステーブルFK整合性・ID書式・重複を検証する（読み取り専用） |
 | `headword_count_by_radical.py` | 部首別の掲出項目数・掲出字数を集計し、05-02b の「まとめ」表と突き合わせる（読み取り専用） |
+| `impact_check.py` | 指定した見出しの修正が及ぶ範囲（5つのTSVの該当行、外部派生ファイルと突き合わせるキー）を一覧にする（読み取り専用） |
 
 ---
 
@@ -502,6 +503,40 @@ python3 scripts/headword_count_by_radical.py \
 - 集計値はあくまで**現時点の DB の機械的な数値**であり、05-02b のまとめ表に
   含まれる項目認定の学術判断（境界例を1項目とするか2項目とするか等）や、
   「明白な脱字を補った字数」は反映しない。差分の解釈には本文の説明が必要。
+
+---
+
+## 10. impact_check.py — 修正の影響範囲の一覧
+
+### 概要
+
+見出し（`entry_id`）を指定して、その修正が及ぶ範囲を一覧にする。**読み取り専用**。
+見出し字（`hanzi_entry`）や和訓形を直すときに、直し漏れを防ぐために編集前に使う。
+
+出力する内容:
+- `krm_main`・`krm_notes`・`krm_wakun`・`krm_headword_chars`・`krm_pronunciations` の該当行数と、
+  見出し字を含む列（行のIDの例つき）
+- 同じ `hanzi_entry` を持つほかの見出し
+- KRMの外の派生ファイルと突き合わせるキー（`krm_pronunciations` の `material_character_index`
+  ＝ DHSJR の資料内漢字番号、`material_location` ＝ 出現位置、`wakun_id`）
+
+### 使い方
+
+```bash
+# entry_id を指定する（definition_seq_id や wakun_id でも、entry_id に読み替える）
+python3 scripts/impact_check.py F00866
+python3 scripts/impact_check.py F00866_05
+
+# 探す字を明示する（既定は hanzi_entry の各字。修正の前後の両方の字を渡すとよい）
+python3 scripts/impact_check.py F00866 --chars 循,脩
+```
+
+### 注意事項
+
+- 拾えるのは「見出し字を含む列」まで。反切・引用・字義などの内容の判断は人が行う。
+- 見出しが IDS だと構成字が多くなり、結果が多くなる。`--chars` で絞る。
+- 外部の派生ファイル（DHSJR、和訓の解析 overlay、xlsx など）の場所は、環境ごとに異なる。
+  このスクリプトは場所を探さず、突き合わせに使うキーだけを出す。
 
 ---
 

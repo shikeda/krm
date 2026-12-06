@@ -14,6 +14,25 @@ description: krm_main.tsv・krm_notes.tsv・krm_wakun.tsv・krm_headword_chars.t
 
 ## 手順
 
+0. **影響範囲の確認（見出し字 `hanzi_entry`・和訓形などを変える場合は必須）**
+   - 1箇所の修正が、複数のTSVと、KRMの外の派生ファイルに及ぶことがある。編集の前に実行する:
+     ```bash
+     python3 scripts/impact_check.py <entry_id | definition_seq_id | wakun_id> [--chars 旧字,新字]
+     ```
+   - 出力: 5つのTSVの該当行と、見出し字を含む列、同じ `hanzi_entry` を持つほかの見出し、
+     外部ファイルと突き合わせるキー（DHSJR の資料内漢字番号、`wakun_id` など）。
+   - 見出し字の変更では、通常 `krm_main`・`krm_notes`（全定義行）・`krm_wakun`・
+     `krm_headword_chars`・`krm_pronunciations` の5つを同時に直す。
+     `krm_pronunciations` は diff/ 雛形方式で直す。
+   - 内容の判断が要る点（`wakun_standard_hanzi`、`variant_hanzi_for_wakun`、`remarks` の引用・反切・
+     字義）は機械的に直さず、ユーザーに示して別課題にするか確認する。
+   - **KRMの外の派生ファイル**（DHSJR の `30-048-02_RMK.tsv`・`DHSJR_data_all.tsv`、和訓の解析 overlay、
+     xlsx の `KRM` シートなど）に、同じ値のコピーがある。**場所は環境ごとに確認すること**
+     （このSkillには絶対パスを書かない）。キーは `impact_check.py` が出す。
+     DHSJR は別リポジトリの fork に PR を出す運用で、`DHSJR_data_all.tsv` は上流が再生成するため PR に含めない。
+   - 修正の最後に、`krm.db` と `webapp/data/krm_app.db` の再生成が必要
+     （`webapp/README.md` の手順。`krm.db` は作り直し、旧版は退避する）。
+
 1. **対象行の特定**
    - 依頼が「旧行→新行」の形式（TSVの1行をまるごと貼られた）なら、その旧行をそのまま
      `old_string` に使えばよい。
