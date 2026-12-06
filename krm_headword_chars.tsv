@@ -8,9 +8,9 @@
 #
 # krm_headword_chars.tsv
 #
-# Version: 1.2.11 (latest, Newly released after the specification change)
+# Version: 1.2.12 (latest, Newly released after the specification change)
 # Date published: May 11, 2025
-# Last modified: September 5, 2026
+# Last modified: December 7, 2026
 #
 #
 # Copyright (c) 2025-2026 HDIC project, IKEDA Shoju (Chair, Professor Emeritus, Hokkaido University)
@@ -1204,7 +1204,7 @@ S01161	F00864	念	2	K01037232	Ta059232	1044232.jpg
 S01162	F00864	修	3	K01037233	Ta059233	1044233.jpg
 S01163	F00865	修	1	K01037241	Ta059241	1044241.jpg
 S01164	F00865	者	2	K01037242	Ta059242	1044242.jpg
-S01165	F00866	循	1	K01037310	Ta059310	1044310.jpg
+S01165	F00866	脩	1	K01037310	Ta059310	1044310.jpg
 S01166	F00867	循	1	K01037330	Ta059330	1044330.jpg
 S01167	F00868	儵	1	K01037430	Ta059430	1044430.jpg
 S01168	F00869	𢓿	1	K01037510	Ta059510	1044510.jpg

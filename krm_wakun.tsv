@@ -7,9 +7,9 @@
 # anonymous Buddhist monk, the latter half of the 12th century.
 #
 # krm_wakun.tsv
-# Version: 1.2.54
+# Version: 1.2.55
 # Date: June 11, 2024
-# Last update : December 6, 2026
+# Last update : December 7, 2026
 #
 # This file is a new version of KRM_wakun.tsv with updated specifications.
 # The version number of KRM.tsv was 1.1.97, and it was last updated on March 17, 2025.
@@ -1800,11 +1800,11 @@ F00863_11	F00863_11	K01037140	修	ヒラク	ひらく	ヒラク（修）			20020
 F00863_12	F00863_12	K01037140	修	ナカシ	ながし	ナガシ（修）			2002031b41c0v0N43lvw
 F00864_01	F00864_01	K01037231	㪽／念／ー（修）	オホシオキテヽ	おほしおきてて	オホシオキテテ（㪽念修）			null
 F00865_01	F00865_01	K01037241	ー（修）／者	*ナトヽ	なとと	ナトト（修者）			null
-F00866_02	F00866_02	K01037310	循	ナカシ（LHV_）	ながし	ナガシ（循）			2002031b41c0v0N43lvw
-F00866_03	F00866_03	K01037310	循	タカシ	たかし	タカシ（循）			200202965cbeqt1ti0Yy
-F00866_04	F00866_04	K01037310	循	ウフ	うふ	ウフ（循）			null
-F00866_05	F00866_05	K01037310	循	ヲサム	をさむ	ヲサム（循）			2002009ad1f6pe92Wobi
-F00866_06	F00866_06	K01037310	循	ナラフ	ならふ	ナラフ（循）			200203292aa3on5zihjq
+F00866_02	F00866_02	K01037310	脩	ナカシ（LHV_）	ながし	ナガシ（循）			2002031b41c0v0N43lvw
+F00866_03	F00866_03	K01037310	脩	タカシ	たかし	タカシ（循）			200202965cbeqt1ti0Yy
+F00866_04	F00866_04	K01037310	脩	ウフ	うふ	ウフ（循）			null
+F00866_05	F00866_05	K01037310	脩	ヲサム	をさむ	ヲサム（循）			2002009ad1f6pe92Wobi
+F00866_06	F00866_06	K01037310	脩	ナラフ	ならふ	ナラフ（循）			200203292aa3on5zihjq
 F00867_02	F00867_02	K01037330	循	メクル	めぐる	メグル（循）			2002041d8ec6p58eI7oW
 F00867_03	F00867_03	K01037330	循	シタカフ（HH__）	したがふ	シタガフ（循）			200201e60a5c5a7aLVG7
 F00867_04	F00867_04	K01037330	循	ヨシ（LH）	よし	ヨシ（循）			200204542688aTl6wyF0
