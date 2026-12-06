@@ -11,7 +11,7 @@
 
 ### 前提条件
 
-- Node.js 20以上
+- Node.js 24.15.0（`webapp/.nvmrc` で指定。nvm を使う場合は `webapp/` で `nvm use`）
 - Python 3.x + pip（krm.db生成に使用）
 
 ### 手順
@@ -22,6 +22,31 @@
 git clone -b webapp https://github.com/shikeda/krm.git
 cd krm
 ```
+
+**新撰字鏡（TSJ）も検索する場合は、`HDIC` リポジトリを `krm` と同じ階層にcloneしてください。**
+`npm run setup-db`（手順5）が、TSJのTSVを `krm` の隣の `HDIC` フォルダから直接読み込みます。
+
+```bash
+cd ..   # krm の親フォルダへ
+git clone https://github.com/shikeda/HDIC.git
+```
+
+```
+任意の親フォルダ/        ← 名前は自由（例: Hdic_data）
+├── krm/                ← このリポジトリ（フォルダ名は自由）
+│   ├── krm.db
+│   └── webapp/
+│       └── scripts/setup-db.ts
+└── HDIC/               ← フォルダ名は `HDIC`（大文字小文字も一致させる）
+    ├── TSJ_entries.tsv
+    ├── TSJ_definitions.tsv
+    ├── TSJ_wakun.tsv
+    └── TSJ_ndl.tsv
+```
+
+- `HDIC` は `krm` の親フォルダ直下に置く（サブフォルダ不可）。上の4つのTSVが `HDIC` 直下に必要。
+- TSJは `krm.db` を経由しない。`HDIC` 側のTSVを更新したら、`npm run setup-db` を再実行するだけで反映される。
+- `HDIC` が見つからないと、`setup-db` はTSJの読み込みでエラーになる。
 
 **2. krm.dbを生成**
 
@@ -49,7 +74,7 @@ foreach ($f in @("krm_main","krm_notes","krm_wakun","krm_pronunciations","krm_nd
 ```
 
 > **TSVを更新したとき**: `krm.db` はTSVから自動では再生成されません。TSV（`krm_notes.tsv` など）を修正したら、
-> 既存の `krm.db` を削除（または退避）してこの手順2をやり直し、その後に手順6の `npm run setup-db` を実行してください。
+> 既存の `krm.db` を削除（または退避）してこの手順2をやり直し、その後に手順5の `npm run setup-db` を実行してください。
 > `setup-db` は `krm.db` をコピーするだけなので、`krm.db` が古いままだとTSVの修正がアプリに反映されません。
 
 **3. webappの依存パッケージをインストール**
@@ -82,10 +107,10 @@ KRM_ITAIJI_JSON=/path/to/sbgy-dhsjr/itaiji_krm_search.json npm run setup-db
 
 - `itaiji_krm_search.json`（`sbgy-dhsjr` リポジトリ）は、KRM 見出しの IDS 表記と集韻の字を結ぶ検索用ペア（例: `⿰■或` ↔ `𢨋`）。
 - `krm_main.tsv` の欠字は `■`（U+25A0）、`krm_headword_chars.tsv` では `〓`（U+3013）で表記されるため、両方を登録している。
-- `better-sqlite3` はビルド時の Node に依存する。`NODE_MODULE_VERSION` エラーが出たら、`node_modules` をビルドしたバージョンの Node で実行する。
+- `better-sqlite3` はビルド時の Node に依存する。`NODE_MODULE_VERSION` エラーが出たら、`node_modules` をビルドしたバージョンの Node で実行する（`.nvmrc` どおり `nvm use` した Node 24.15.0 で `npm install` していれば一致する）。
 - `setup-db` は冒頭で既存の `data/krm_app.db` を削除する。失敗に備え、必要なら事前にバックアップを取ること。
 
-**6. アプリ用DBを生成（FTS5インデックス付き）**
+**5. アプリ用DBを生成（FTS5インデックス付き）**
 
 ```bash
 npm run setup-db
@@ -96,15 +121,19 @@ npm run setup-db
 ```
 Copying tables from krm.db...
   krm_main: 32607 rows
-  krm_notes: 119400 rows
+  krm_notes: 119403 rows
   ...
 FTS5: 32607 entries indexed
 Building itaiji_groups table...
   itaiji_groups: 4902 chars inserted
+
+Loading TSJ tables...
+  ...
+  tsj_fts: 24381 entries indexed
 Done! krm_app.db created at: .../webapp/data/krm_app.db
 ```
 
-**7. 開発サーバーを起動**
+**6. 開発サーバーを起動**
 
 ```bash
 npm run dev
@@ -259,6 +288,14 @@ webapp/
 
 ```bash
 ls ../krm.db   # webappフォルダ内から実行
+```
+
+**`setup-db` が `TSJ_*.tsv` を開けずに失敗する（`ENOENT` など）**
+
+`HDIC` リポジトリが `krm` と同じ階層にあるか確認してください（配置は[手順1](#手順)を参照）。
+
+```bash
+ls ../../HDIC/TSJ_entries.tsv   # webappフォルダ内から実行
 ```
 
 **`Unexpected token '<'`エラー（ブラウザ）**
