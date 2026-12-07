@@ -8,7 +8,7 @@
 #
 # krm_headword_chars.tsv
 #
-# Version: 1.2.12 (latest, Newly released after the specification change)
+# Version: 1.2.13 (latest, Newly released after the specification change)
 # Date published: May 11, 2025
 # Last modified: December 7, 2026
 #
@@ -41560,7 +41560,7 @@ S41498	F31947	⿰希𠂢	1	K10101640	Tc399640	10101640.jpg
 S41499	F31948	𩇕	1	K10101720	Tc399720	10101720.jpg
 S41500	F31949	𡣢	1	K10101740	Tc399740	10101740.jpg
 S41501	F31950	蕤	1	K10101820	Tc399820	10101820.jpg
-S41502	F31951	〓	1	K10101830	Tc399830	10101830.jpg
+S41502	F31951	州	1	K10101830	Tc399830	10101830.jpg
 S41503	F31952	凷	1	K10101840	Tc399840	10101840.jpg
 S41504	F31953	⿱殸里	1	K10102110	Tc400110	10102110.jpg
 S41505	F31954	𨐯	1	K10102120	Tc400120	10102120.jpg
