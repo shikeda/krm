@@ -12,7 +12,8 @@
     "build": "next build",
     "start": "next start",
     "presetup-db": "node scripts/check-node.cjs",
-    "setup-db": "tsx scripts/setup-db.ts"
+    "setup-db": "tsx scripts/setup-db.ts",
+    "doctor": "node scripts/doctor.cjs"
   },
   "dependencies": {
     "better-sqlite3": "^12.10.0",

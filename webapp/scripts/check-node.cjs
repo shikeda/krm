@@ -19,3 +19,19 @@ webapp/ で次を実行してから、やり直してください:
 `);
   process.exit(1);
 }
+
+// Node が合っていても、node_modules が別の Node でビルドされていると読み込めない
+try {
+  const Database = require('better-sqlite3');
+  new Database(':memory:').close();
+} catch (e) {
+  if (/NODE_MODULE_VERSION/.test(String(e && e.message))) {
+    console.error(`
+better-sqlite3 が、別のバージョンの Node 向けにビルドされています（現在 Node v${have}）。
+webapp/ で次を実行してから、やり直してください:
+  npm rebuild better-sqlite3
+（環境全体の診断は: npm run doctor）
+`);
+    process.exit(1);
+  }
+}

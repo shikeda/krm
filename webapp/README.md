@@ -9,6 +9,37 @@
 
 ## 環境構築（初回セットアップ）
 
+### AIエージェントに任せる場合（Claude Code・Codex など）
+
+環境は人によって違うので、エージェントに確認と整備を任せるのが簡単です。`krm/` で次のように指示してください。
+
+> `webapp/AGENTS.md` の「環境確認と起動」に従って、webapp を実行できる環境を確認し、不足があれば整備してください。そのうえで webapp を起動してください。
+
+エージェントは `npm run doctor`（環境診断）を実行し、結果に従って整備します。診断は人も使えます（下記）。以下は、手動でセットアップする場合の説明です。
+
+### 環境診断: `npm run doctor`
+
+`webapp/` で実行すると、次を確認して、足りないものと対処を表示します（何も変更しません）。
+
+- Node.js のバージョン（`.nvmrc`）、`better-sqlite3` を読み込めるか
+- `krm.db` の有無と、**TSV より古くないか**（古いと TSV の修正が反映されない）
+- `HDIC` の TSV（TSJ・KTB・SYP）、異体字テーブルの有無
+- `data/krm_app.db` の有無と、元データより古くないか
+
+```bash
+nvm use
+npm run doctor
+```
+
+よくあるつまずき:
+
+| 症状 | 原因と対処 |
+|---|---|
+| `nvm run setup-db` で失敗する | `nvm run` は npm のスクリプトではなく、`node setup-db` を実行する。**`npm run setup-db`** を使う |
+| 「Node.js のバージョンが合っていません」 | `webapp/` で `nvm use`（ターミナルごとに必要） |
+| 「better-sqlite3 が、別のバージョンの Node 向けにビルドされています」 | Node 20 などで `npm install` した後に Node 24 に切り替えた状態。Node 24 で `npm rebuild better-sqlite3` |
+| TSV を直したのに、アプリに反映されない | `krm.db` が古い。手順2で作り直し、`npm run setup-db` |
+
 ### 前提条件
 
 - Node.js 24.15.0（`webapp/.nvmrc` で指定）
