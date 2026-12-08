@@ -7,9 +7,9 @@
 # anonymous Buddhist monk, the latter half of the 12th century.
 #
 # krm_wakun.tsv
-# Version: 1.2.56
+# Version: 1.2.57
 # Date: June 11, 2024
-# Last update : December 7, 2026
+# Last update : December 9, 2026
 #
 # This file is a new version of KRM_wakun.tsv with updated specifications.
 # The version number of KRM.tsv was 1.1.97, and it was last updated on March 17, 2025.
@@ -31482,7 +31482,7 @@ F27021_02	F27021_02	K09023710	弓	ユミ	ゆみ	ユミ（弓）			20020449f0efj2
 F27023_01	F27023_01	K09023731	賭／弓	ノリユミ	のりゆみ	ノリユミ（賭弓）			2002034ea7fcq20aOXVJ
 F27024_01	F27024_01	K09023741	御／ー（弓）	オホムタラシ	おほむたらし	オホムタラシ（御弓）			2002009416704laSlYYB
 F27026_04	F27026_04	K09023831	ー（𢎫）／彈	ハシク（LLVH）	はじく	ハジク（彈）		ハジク（𢎫）	2002035c4d0a001g2kB1
-F27026_05	F27026_05	K09023831	ー（𢎫）／彈	シラク-フ	しらく	シラク（彈）	シラブ（彈）	シラク（𢎫）	2002022c83e9GMOfcuSk
+F27026_05	F27026_05	K09023831	ー（𢎫）／彈	シラク-フ	しらく	シラク（彈）	シラブ（彈）	シラク（𢎫）	null
 F27026_05b	F27026_05	K09023831	ー（𢎫）／彈	シラク-フ	しらぶ	シラブ（彈）	シラク（彈）	シラブ（𢎫）	2002022c83e9GMOfcuSk
 F27026_06	F27026_06	K09023831	ー（𢎫）／彈	ツクス	つくす	ツクス（彈）		ツクス（𢎫）	200202d14675aiWitcmw
 F27026_07	F27026_07	K09023831	ー（𢎫）／彈	マロナリ	まろなり	マロ（彈）		マロ（𢎫）	200203f933a1h9pL2f5h
