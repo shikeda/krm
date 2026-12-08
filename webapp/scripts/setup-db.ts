@@ -260,14 +260,28 @@ for (const { file, table } of tsjFiles) {
   console.log(`  TSJ: ${count} rows → ${table}`);
 }
 
-// 国文学研究資料館の旧ドメイン kotenseki.nijl.ac.jp は、証明書が dbrec.nijl.ac.jp 用になっており、
-// ブラウザが警告を出す（2026-12 確認）。同じパスで開ける新ドメイン kokusho.nijl.ac.jp に置き換える。
-// HDIC 側の TSJ_ndl.tsv が直れば、この置換は対象がなくなるだけで害はない。
-const nijlFixed = dst.prepare(
-  `UPDATE tsj_ndl SET NIJL_Shoryobu_micro = replace(NIJL_Shoryobu_micro, '//kotenseki.nijl.ac.jp/', '//kokusho.nijl.ac.jp/')
-   WHERE NIJL_Shoryobu_micro LIKE '%//kotenseki.nijl.ac.jp/%'`
-).run().changes;
-console.log(`  TSJ: NIJL の URL を kokusho.nijl.ac.jp に置換: ${nijlFixed} 件`);
+// 国文学研究資料館（国書データベース）の URL を、新サイトの形式に直す。
+//  - 旧ドメイン kotenseki.nijl.ac.jp は、証明書が dbrec.nijl.ac.jp 用になっており、ブラウザが警告を出す（2026-12 確認）。
+//  - 新サイト kokusho.nijl.ac.jp に /viewer/ のパスはなく、書誌詳細は /biblio/{書誌ID}/{コマ番号}
+//    （旧サイトの転送先も同じ形）。例:
+//      https://kotenseki.nijl.ac.jp/biblio/100290337/viewer/29 → https://kokusho.nijl.ac.jp/biblio/100290337/29
+// HDIC 側の TSJ_ndl.tsv は、ドメインだけ kokusho に直してある（/viewer/ は残っている）。
+// HDIC が新形式に直れば、この変換は対象がなくなるだけで害はない。
+const nijlRows = dst.prepare(
+  `SELECT rowid, NIJL_Shoryobu_micro AS url FROM tsj_ndl WHERE NIJL_Shoryobu_micro LIKE '%.nijl.ac.jp/biblio/%/viewer/%'`
+).all() as { rowid: number; url: string }[];
+const nijlUpdate = dst.prepare(`UPDATE tsj_ndl SET NIJL_Shoryobu_micro = ? WHERE rowid = ?`);
+let nijlFixed = 0;
+dst.transaction(() => {
+  for (const r of nijlRows) {
+    const fixed = r.url.replace(
+      /^(https?:)\/\/(?:kotenseki|kokusho)\.nijl\.ac\.jp\/biblio\/(\d+)\/viewer\/(\d+)(.*)$/,
+      '$1//kokusho.nijl.ac.jp/biblio/$2/$3$4'
+    );
+    if (fixed !== r.url) { nijlUpdate.run(fixed, r.rowid); nijlFixed++; }
+  }
+})();
+console.log(`  TSJ: NIJL の URL を kokusho.nijl.ac.jp の新形式に変換: ${nijlFixed} / ${nijlRows.length} 件`);
 
 dst.exec(`CREATE INDEX IF NOT EXISTS idx_tsj_entries_sjid  ON tsj_entries(SJID)`);
 dst.exec(`CREATE INDEX IF NOT EXISTS idx_tsj_entries_sj2id ON tsj_entries(SJ2ID)`);
