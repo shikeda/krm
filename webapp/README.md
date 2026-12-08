@@ -11,7 +11,10 @@
 
 ### 前提条件
 
-- Node.js 24.15.0（`webapp/.nvmrc` で指定。nvm を使う場合は `webapp/` で `nvm use`）
+- Node.js 24.15.0（`webapp/.nvmrc` で指定）
+  - nvm を使う場合は、**ターミナルを開くたびに** `webapp/` で `nvm use` が必要です（`npm run setup-db`・`npm run dev` の前に毎回）。新しいターミナルでは Node が既定のバージョンに戻ります。
+  - Node のメジャーバージョンが `.nvmrc` と違うと、`npm run dev`・`npm run setup-db` は実行前に止まり、「Node.js のバージョンが合っていません」と表示されます（`scripts/check-node.cjs`）。
+  - 毎回の `nvm use` を省きたい場合は、nvm の公式の方法（`cd` のときに `.nvmrc` を自動で読む関数を `~/.bashrc` に入れる）があります。→ [nvm の README「Deeper Shell Integration」](https://github.com/nvm-sh/nvm#deeper-shell-integration)
 - Python 3.x + pip（krm.db生成に使用）
 
 ### 手順

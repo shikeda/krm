@@ -3,10 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "engines": {
+    "node": "^24.15.0"
+  },
   "scripts": {
+    "predev": "node scripts/check-node.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "presetup-db": "node scripts/check-node.cjs",
     "setup-db": "tsx scripts/setup-db.ts"
   },
   "dependencies": {
