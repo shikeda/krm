@@ -3,9 +3,53 @@
 import { use, useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import type { EntryDetail, TsjEntryDetail } from '@/lib/types';
+import type { EntryDetail, TsjEntryDetail, KtbEntryDetail, SypEntryDetail, CrossRef } from '@/lib/types';
+import { BADGE_CLASS, DICT_SHORT_LABELS, parseSource, ktbEntryTypeInfo, type Source } from '@/lib/sources';
 
-type AnyEntry = EntryDetail | TsjEntryDetail;
+type AnyEntry = EntryDetail | TsjEntryDetail | KtbEntryDetail | SypEntryDetail;
+
+// ===== 他の辞書の同字項目（KRM の解読の参考）=====
+
+function CrossRefPanel({ refs }: { refs: CrossRef[] }) {
+  if (refs.length === 0) return null;
+  const order: Source[] = ['KRM', 'TSJ', 'KTB', 'SYP'];
+  const groups = order
+    .map(src => ({ src, items: refs.filter(r => r.source_id === src) }))
+    .filter(g => g.items.length > 0);
+  return (
+    <section className="mb-6">
+      <h2 className="text-lg font-semibold mb-3 border-b border-gray-200 pb-1">
+        他の字書の同字項目 ({refs.length} 件)
+      </h2>
+      <div className="space-y-3">
+        {groups.map(({ src, items }) => (
+          <div key={src}>
+            <div className="text-xs text-gray-500 mb-1">
+              <span className={`font-bold px-1.5 py-0.5 rounded mr-1 ${BADGE_CLASS[src]}`}>{src}</span>
+              {DICT_SHORT_LABELS[src]}
+            </div>
+            <ul className="text-sm border border-gray-200 rounded divide-y divide-gray-100">
+              {items.map(r => {
+                const t = src === 'KTB' ? ktbEntryTypeInfo(r.entry_type) : null;
+                return (
+                  <li key={r.entry_id} className="px-3 py-1.5 flex items-baseline gap-2">
+                    <Link href={`/entry/${r.entry_id}?source=${src}`} className="font-mono text-xs text-blue-600 hover:underline shrink-0">
+                      {r.entry_id}
+                    </Link>
+                    <span className="font-bold">{r.hanzi_entry}</span>
+                    {r.variant && <span className="text-xs text-gray-400 shrink-0">（異体字）</span>}
+                    {t && <span title={t.long} className={`text-xs px-1 py-0.5 rounded shrink-0 ${t.cls}`}>{t.short}</span>}
+                    <span className="text-gray-600 text-xs truncate">{r.snippet}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 // ===== KRM detail view =====
 
@@ -175,6 +219,8 @@ function KrmEntryView({ entry }: { entry: EntryDetail }) {
           </div>
         </section>
       )}
+
+      <CrossRefPanel refs={entry.crossRefs} />
     </>
   );
 }
@@ -324,6 +370,134 @@ function TsjEntryView({ entry }: { entry: TsjEntryDetail }) {
           </div>
         </section>
       )}
+
+      <CrossRefPanel refs={entry.crossRefs} />
+    </>
+  );
+}
+
+// ===== KTB detail view =====
+
+function SimpleHeader({ entry, badge, subtitle }: {
+  entry: { entry_id: string; hanzi_entry: string; source_id: Source };
+  badge?: React.ReactNode;
+  subtitle?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-4 mb-4">
+      <div>
+        <span className="text-4xl font-bold">{entry.hanzi_entry}</span>
+        {subtitle}
+        {badge && <div className="mt-2">{badge}</div>}
+      </div>
+      <div className="ml-auto text-right">
+        <span className="text-xs font-mono text-gray-500 block">{entry.entry_id}</span>
+        <span className={`inline-block mt-1 text-xs font-bold px-1.5 py-0.5 rounded ${BADGE_CLASS[entry.source_id]}`}>
+          {entry.source_id}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-gray-500 text-xs">{label}</dt>
+      <dd className="font-medium">{children}</dd>
+    </div>
+  );
+}
+
+function KtbEntryView({ entry }: { entry: KtbEntryDetail }) {
+  const t = ktbEntryTypeInfo(entry.entry_type);
+  return (
+    <>
+      <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+        <SimpleHeader
+          entry={entry}
+          badge={t && <span title={t.long} className={`text-xs px-1.5 py-0.5 rounded ${t.cls}`}>{t.long}</span>}
+        />
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          <Field label="巻・部首">{entry.volume_name}</Field>
+          <Field label="部首名">{entry.radical_name}</Field>
+          {entry.entry_diff && <Field label="他の翻字との異同">{entry.entry_diff}</Field>}
+          {entry.Lv_page && <Field label="篆隸萬象名義校釋（呂）頁">{entry.Lv_page}</Field>}
+          {entry.Zang_page && <Field label="中古漢字流変（臧）頁">{entry.Zang_page}</Field>}
+        </dl>
+        <div className="mt-4">
+          <dt className="text-gray-500 text-xs mb-1">定義文</dt>
+          <dd className="text-base leading-relaxed break-all">{entry.definition ?? ''}</dd>
+        </div>
+        {entry.remarks && (
+          <div className="mt-3">
+            <dt className="text-gray-500 text-xs mb-1">編者注</dt>
+            <dd className="text-sm text-gray-600 break-all">{entry.remarks}</dd>
+          </div>
+        )}
+        {entry.syp && (
+          <div className="mt-4 text-sm">
+            <span className="text-gray-500 text-xs mr-2">対応する宋本玉篇</span>
+            <Link href={`/entry/${entry.syp.entry_id}?source=SYP`} className="text-blue-600 hover:underline font-mono text-xs">
+              {entry.syp.entry_id}
+            </Link>
+            <span className="ml-2 font-bold">{entry.syp.hanzi_entry}</span>
+            <span className="ml-2 text-xs text-gray-500">{entry.syp.snippet}</span>
+          </div>
+        )}
+      </div>
+      <CrossRefPanel refs={entry.crossRefs} />
+    </>
+  );
+}
+
+// ===== SYP detail view =====
+
+function SypEntryView({ entry }: { entry: SypEntryDetail }) {
+  return (
+    <>
+      <div className="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+        <SimpleHeader
+          entry={entry}
+          subtitle={entry.Entry_original && (
+            <span className="ml-3 text-xl text-gray-500">（原字形: {entry.Entry_original}）</span>
+          )}
+        />
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          <Field label="巻・部首">{entry.volume_name}</Field>
+          <Field label="部首名">{entry.radical_name}</Field>
+          {entry.Zang_page && <Field label="中古漢字流変（臧）頁">{entry.Zang_page}</Field>}
+          {entry.KSY_diff && <Field label="宮内庁書陵部本との異同">{entry.KSY_diff}</Field>}
+        </dl>
+        <div className="mt-4">
+          <dt className="text-gray-500 text-xs mb-1">定義文</dt>
+          <dd className="text-base leading-relaxed break-all">{entry.definition ?? ''}</dd>
+        </div>
+        {entry.remarks && (
+          <div className="mt-3">
+            <dt className="text-gray-500 text-xs mb-1">編者注</dt>
+            <dd className="text-sm text-gray-600 break-all">{entry.remarks}</dd>
+          </div>
+        )}
+        {entry.ktb.length > 0 && (
+          <div className="mt-4 text-sm">
+            <span className="text-gray-500 text-xs mr-2">対応する篆隷万象名義</span>
+            {entry.ktb.map(k => {
+              const t = ktbEntryTypeInfo(k.entry_type);
+              return (
+                <span key={k.entry_id} className="mr-3 whitespace-nowrap">
+                  <Link href={`/entry/${k.entry_id}?source=KTB`} className="text-blue-600 hover:underline font-mono text-xs">
+                    {k.entry_id}
+                  </Link>
+                  <span className="ml-1 font-bold">{k.hanzi_entry}</span>
+                  {t && <span title={t.long} className={`ml-1 text-xs px-1 py-0.5 rounded ${t.cls}`}>{t.short}</span>}
+                </span>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <CrossRefPanel refs={entry.crossRefs} />
     </>
   );
 }
@@ -333,7 +507,7 @@ function TsjEntryView({ entry }: { entry: TsjEntryDetail }) {
 function EntryDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const searchParams = useSearchParams();
-  const source = searchParams.get('source') === 'TSJ' ? 'TSJ' : 'KRM';
+  const source = parseSource(searchParams.get('source'));
 
   const [entry, setEntry] = useState<AnyEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -388,10 +562,10 @@ function EntryDetailPage({ params }: { params: Promise<{ id: string }> }) {
         </Link>
       </div>
 
-      {entry.source_id === 'TSJ'
-        ? <TsjEntryView entry={entry} />
-        : <KrmEntryView entry={entry} />
-      }
+      {entry.source_id === 'TSJ' ? <TsjEntryView entry={entry} />
+        : entry.source_id === 'KTB' ? <KtbEntryView entry={entry} />
+        : entry.source_id === 'SYP' ? <SypEntryView entry={entry} />
+        : <KrmEntryView entry={entry} />}
     </main>
   );
 }

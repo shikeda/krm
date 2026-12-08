@@ -1,7 +1,9 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 import type { SearchResult, EntryDetail, Entry, Note, Wakun,
-              TsjEntryDetail, TsjDefinition, TsjWakun } from './types';
+              TsjEntryDetail, TsjDefinition, TsjWakun,
+              KtbEntryDetail, SypEntryDetail, CrossRef } from './types';
+import type { Source } from './sources';
 
 const APP_DB_PATH = path.join(process.cwd(), 'data', 'krm_app.db');
 
@@ -131,6 +133,182 @@ export function countTSJ(ftsQuery: string, expandedTerms: string[] | null): numb
   return row.cnt;
 }
 
+// ===== KTB / SYP 検索（TSJ と同じく expandedTerms を OR 結合して FTS5 に渡す）=====
+
+const OTHER_SEARCH: Record<'KTB' | 'SYP', { fts: string; sql: string }> = {
+  KTB: {
+    fts: 'ktb_fts',
+    sql: `
+      SELECT e.TBID AS entry_id, e.Entry AS hanzi_entry,
+             e.TB_vol_radical AS volume_name, e.TB_radical AS radical_name,
+             substr(e.TB_def, 1, 80) AS definition_snippet,
+             'KTB' AS source_id, e.Entry_type AS entry_type
+      FROM ktb_fts f JOIN ktb_entries e ON f.id = e.TBID
+      WHERE ktb_fts MATCH ?
+      ORDER BY bm25(ktb_fts, 0.0, 10.0, 1.0) LIMIT ? OFFSET ?`,
+  },
+  SYP: {
+    fts: 'syp_fts',
+    sql: `
+      SELECT e.SYID AS entry_id, e.Entry AS hanzi_entry,
+             e.SY_vol_radical AS volume_name, e.SY_radical AS radical_name,
+             substr(e.SY_def, 1, 80) AS definition_snippet,
+             'SYP' AS source_id
+      FROM syp_fts f JOIN syp_entries e ON f.id = e.SYID
+      WHERE syp_fts MATCH ?
+      ORDER BY bm25(syp_fts, 0.0, 10.0, 1.0) LIMIT ? OFFSET ?`,
+  },
+};
+
+// KTB・SYP の FTS は1字ずつ空白で区切って登録してある（scripts/setup-db.ts）。
+// 検索語も1字ずつ区切ったフレーズにして、定義文中の部分一致を可能にする。
+export function spaceChars(t: string): string {
+  return Array.from(t).filter(c => !/\s/.test(c)).join(' ');
+}
+
+function buildSpacedQuery(ftsQuery: string, expandedTerms: string[] | null): string {
+  const phrase = (t: string) => `"${spaceChars(t).replace(/"/g, '""')}"`;
+  if (expandedTerms) return expandedTerms.map(phrase).join(' OR ');
+  const m = /^"([\s\S]*)"$/.exec(ftsQuery);
+  const raw = m ? m[1].replace(/""/g, '"') : ftsQuery.replace(/\*$/, '');
+  return phrase(raw);
+}
+
+export function searchKtbSyp(
+  source: 'KTB' | 'SYP',
+  ftsQuery: string,
+  expandedTerms: string[] | null,
+  limit = 50,
+  offset = 0
+): SearchResult[] {
+  const q = buildSpacedQuery(ftsQuery, expandedTerms);
+  return getDb().prepare(OTHER_SEARCH[source].sql).all(q, limit, offset) as SearchResult[];
+}
+
+export function countKtbSyp(
+  source: 'KTB' | 'SYP',
+  ftsQuery: string,
+  expandedTerms: string[] | null
+): number {
+  const q = buildSpacedQuery(ftsQuery, expandedTerms);
+  const t = OTHER_SEARCH[source].fts;
+  const row = getDb().prepare(`SELECT COUNT(*) as cnt FROM ${t} WHERE ${t} MATCH ?`).get(q) as { cnt: number };
+  return row.cnt;
+}
+
+// ===== 辞書間の相互参照（見出し字の一致）=====
+
+const ENTRY_TABLES: Record<Exclude<Source, 'KRM'>, { table: string; idCol: string; defCol: string | null; typeCol: string | null }> = {
+  TSJ: { table: 'tsj_entries', idCol: 'SJID', defCol: null,    typeCol: null },
+  KTB: { table: 'ktb_entries', idCol: 'TBID', defCol: 'TB_def', typeCol: 'Entry_type' },
+  SYP: { table: 'syp_entries', idCol: 'SYID', defCol: 'SY_def', typeCol: null },
+};
+
+// KRM の結果一覧用: 各見出し字が、他のどの辞書に同じ字で載っているか（完全一致のみ・軽量）
+export function addAlsoIn(results: SearchResult[]): SearchResult[] {
+  if (results.length === 0) return results;
+  const db = getDb();
+  const heads = [...new Set(results.map(r => r.hanzi_entry))];
+  const ph = heads.map(() => '?').join(',');
+  const found: Record<string, Set<string>> = {};
+  for (const [src, t] of Object.entries(ENTRY_TABLES)) {
+    const rows = db.prepare(`SELECT DISTINCT Entry FROM ${t.table} WHERE Entry IN (${ph})`).all(...heads) as { Entry: string }[];
+    found[src] = new Set(rows.map(r => r.Entry));
+  }
+  return results.map(r => ({
+    ...r,
+    also_in: (Object.keys(ENTRY_TABLES) as Source[]).filter(src => found[src]?.has(r.hanzi_entry)),
+  }));
+}
+
+// 見出し字と、同じ異体字グループの字について、自分以外の辞書の項目を集める
+export function getCrossRefs(hanzi: string, selfSource: Source, selfId: string, perSource = 12): CrossRef[] {
+  if (!hanzi) return [];
+  const db = getDb();
+  // 異体字グループ（見出し全体が1字のときだけ展開する。IDS・複字は完全一致のみ）
+  let variants = [hanzi];
+  if ([...hanzi].length === 1) {
+    try {
+      const g = db.prepare(`SELECT group_id FROM itaiji_groups WHERE char = ? LIMIT 1`).get(hanzi) as { group_id: string } | undefined;
+      if (g) {
+        const m = db.prepare(`SELECT char FROM itaiji_groups WHERE group_id = ?`).all(g.group_id) as { char: string }[];
+        variants = [hanzi, ...m.map(x => x.char).filter(c => c !== hanzi)];
+      }
+    } catch { /* itaiji_groups がない環境では完全一致のみ */ }
+  }
+  const ph = variants.map(() => '?').join(',');
+  const out: CrossRef[] = [];
+
+  // KRM
+  if (selfSource !== 'KRM') {
+    const rows = db.prepare(
+      `SELECT entry_id, hanzi_entry, substr(definition,1,80) AS snippet FROM krm_main
+       WHERE hanzi_entry IN (${ph}) ORDER BY (hanzi_entry = ?) DESC, entry_id LIMIT ?`
+    ).all(...variants, hanzi, perSource) as { entry_id: string; hanzi_entry: string; snippet: string }[];
+    for (const r of rows) out.push({ source_id: 'KRM', entry_id: r.entry_id, hanzi_entry: r.hanzi_entry, variant: r.hanzi_entry !== hanzi, snippet: r.snippet ?? '' });
+  }
+  for (const [src, t] of Object.entries(ENTRY_TABLES) as [Exclude<Source, 'KRM'>, typeof ENTRY_TABLES['TSJ']][]) {
+    const defSel = t.defCol ? `substr("${t.defCol}",1,80)` : `''`;
+    const typeSel = t.typeCol ? `"${t.typeCol}"` : `NULL`;
+    const rows = db.prepare(
+      `SELECT ${t.idCol} AS id, Entry AS head, ${defSel} AS snippet, ${typeSel} AS etype FROM ${t.table}
+       WHERE Entry IN (${ph}) ORDER BY (Entry = ?) DESC, ${t.idCol} LIMIT ?`
+    ).all(...variants, hanzi, perSource + 1) as { id: string; head: string; snippet: string | null; etype: string | null }[];
+    let n = 0;
+    for (const r of rows) {
+      if (src === selfSource && r.id === selfId) continue;
+      if (n++ >= perSource) break;
+      out.push({ source_id: src, entry_id: r.id, hanzi_entry: r.head, variant: r.head !== hanzi, entry_type: r.etype, snippet: r.snippet ?? '' });
+    }
+  }
+  return out;
+}
+
+export function getKtbEntry(tbid: string): KtbEntryDetail | null {
+  const db = getDb();
+  const e = db.prepare(`SELECT * FROM ktb_entries WHERE TBID = ?`).get(tbid) as Record<string, string | null> | undefined;
+  if (!e) return null;
+  const syp = e.SYID
+    ? db.prepare(`SELECT SYID, Entry, substr(SY_def,1,80) AS snippet FROM syp_entries WHERE SYID = ?`).get(e.SYID) as { SYID: string; Entry: string; snippet: string | null } | undefined
+    : undefined;
+  return {
+    source_id: 'KTB',
+    entry_id: e.TBID ?? tbid,
+    hanzi_entry: e.Entry ?? '',
+    volume_name: e.TB_vol_radical ?? '',
+    radical_name: e.TB_radical ?? '',
+    entry_type: e.Entry_type ?? null,
+    entry_diff: e.Entry_diff ?? null,
+    definition: e.TB_def ?? null,
+    remarks: e.TB_remarks ?? null,
+    syp: syp ? { entry_id: syp.SYID, hanzi_entry: syp.Entry, snippet: syp.snippet ?? '' } : null,
+    Lv_page: e.Lv_page ?? null,
+    Zang_page: e.Zang_page ?? null,
+    crossRefs: getCrossRefs(e.Entry ?? '', 'KTB', tbid),
+  };
+}
+
+export function getSypEntry(syid: string): SypEntryDetail | null {
+  const db = getDb();
+  const e = db.prepare(`SELECT * FROM syp_entries WHERE SYID = ?`).get(syid) as Record<string, string | null> | undefined;
+  if (!e) return null;
+  const ktb = db.prepare(`SELECT TBID, Entry, Entry_type FROM ktb_entries WHERE SYID = ? ORDER BY TBID`).all(syid) as { TBID: string; Entry: string; Entry_type: string | null }[];
+  return {
+    source_id: 'SYP',
+    entry_id: e.SYID ?? syid,
+    hanzi_entry: e.Entry ?? '',
+    volume_name: e.SY_vol_radical ?? '',
+    radical_name: e.SY_radical ?? '',
+    Entry_original: e.Entry_original ?? null,
+    definition: e.SY_def ?? null,
+    remarks: e.SY_remarks ?? null,
+    KSY_diff: e.KSY_diff ?? null,
+    Zang_page: e.Zang_page ?? null,
+    ktb: ktb.map(k => ({ entry_id: k.TBID, hanzi_entry: k.Entry, entry_type: k.Entry_type })),
+    crossRefs: getCrossRefs(e.Entry ?? '', 'SYP', syid),
+  };
+}
+
 export function countEntries(query: string, exactTerms: string[] = []): number {
   const db = getDb();
   if (exactTerms.length > 0) {
@@ -180,7 +358,7 @@ export function getEntry(entryId: string): EntryDetail | null {
     ndl_url = ndlRow?.NDL_url ?? null;
   }
 
-  return { ...entry, notes, wakunList, ndl_url };
+  return { ...entry, notes, wakunList, ndl_url, crossRefs: getCrossRefs(entry.hanzi_entry, 'KRM', entryId) };
 }
 
 export function getTSJEntry(sjid: string): TsjEntryDetail | null {
@@ -227,5 +405,6 @@ export function getTSJEntry(sjid: string): TsjEntryDetail | null {
     wakunList,
     ndl_url: ndlRow?.ndl_url ?? null,
     nijl_url: ndlRow?.nijl_url ?? null,
+    crossRefs: getCrossRefs(entry.Entry ?? '', 'TSJ', sjid),
   };
 }

@@ -312,5 +312,51 @@ dst.transaction(() => {
 })();
 console.log(`  tsj_fts: ${tsjEntries.length} entries indexed`);
 
+// ===== KTB / SYP Tables =====
+console.log('\nLoading KTB / SYP tables...');
+
+const otherFiles: { file: string; table: string }[] = [
+  { file: 'KTB.tsv', table: 'ktb_entries' },
+  { file: 'SYP.tsv', table: 'syp_entries' },
+];
+for (const { file, table } of otherFiles) {
+  const count = loadTsvToTable(dst, table, path.join(HDIC_DIR, file));
+  console.log(`  ${file}: ${count} rows → ${table}`);
+}
+
+dst.exec(`CREATE INDEX IF NOT EXISTS idx_ktb_tbid  ON ktb_entries(TBID)`);
+dst.exec(`CREATE INDEX IF NOT EXISTS idx_ktb_entry ON ktb_entries(Entry)`);
+dst.exec(`CREATE INDEX IF NOT EXISTS idx_ktb_syid  ON ktb_entries(SYID)`);
+dst.exec(`CREATE INDEX IF NOT EXISTS idx_syp_syid  ON syp_entries(SYID)`);
+dst.exec(`CREATE INDEX IF NOT EXISTS idx_syp_entry ON syp_entries(Entry)`);
+dst.exec(`CREATE INDEX IF NOT EXISTS idx_tsj_entries_entry ON tsj_entries(Entry)`);
+
+// FTS5: Entry + 定義文（KTB: TB_def、SYP: SY_def）
+// 定義文は漢文の連続で、unicode61 のままだと句読点までが1語になり部分一致できない。
+// そのため1字ずつ空白で区切って登録し、検索側も同じ区切りのフレーズで引く（lib/db.ts の spaceChars）。
+const spaceChars = (t: string) => Array.from(t).filter(c => !/\s/.test(c)).join(' ');
+
+function buildSimpleFts(ftsTable: string, srcTable: string, idCol: string, defCol: string) {
+  dst.exec(`DROP TABLE IF EXISTS ${ftsTable}`);
+  dst.exec(`
+    CREATE VIRTUAL TABLE ${ftsTable} USING fts5(
+      id         UNINDEXED,
+      entry,
+      definition,
+      tokenize = 'unicode61'
+    )
+  `);
+  const rows = dst.prepare(
+    `SELECT "${idCol}" AS id, Entry, "${defCol}" AS def FROM ${srcTable}`
+  ).all() as { id: string; Entry: string | null; def: string | null }[];
+  const ins = dst.prepare(`INSERT INTO ${ftsTable}(id, entry, definition) VALUES (?, ?, ?)`);
+  dst.transaction(() => {
+    for (const r of rows) ins.run(r.id, spaceChars(r.Entry ?? ''), spaceChars(r.def ?? ''));
+  })();
+  console.log(`  ${ftsTable}: ${rows.length} entries indexed`);
+}
+buildSimpleFts('ktb_fts', 'ktb_entries', 'TBID', 'TB_def');
+buildSimpleFts('syp_fts', 'syp_entries', 'SYID', 'SY_def');
+
 dst.close();
 console.log('Done! krm_app.db created at:', APP_DB);

@@ -1,5 +1,7 @@
 ## 辞書（source）追加時の注意
 
+辞書の一覧・ラベル・バッジ色は `lib/sources.ts`（`SOURCES`）が正。現在は KRM・TSJ・KTB・SYP の4辞書。検索 API（`app/api/search/route.ts`）は、KRM 以外を `searchOther`（TSJ は `searchTSJ`、KTB・SYP は `searchKtbSyp`）に振り分ける。
+
 `app/page.tsx` には、辞書ごとの機能制御に関して **必ずセットで変更すべき2箇所** がある：
 
 1. **`runSearch()` 内の `params.set('itaiji', '1')`**  
@@ -7,7 +9,7 @@
 2. **`pushUrl()` 内の同条件**  
    URLパラメータに `itaiji=1` を書き込む条件
 
-現在（KRM・TSJ）はどちらも `if (useItaiji)` で全辞書共通に適用している。  
+現在（KRM・TSJ・KTB・SYP）はどちらも `if (useItaiji)` で全辞書共通に適用している。  
 新しい辞書 source（例: KTB）を追加する際、itaiji を特定辞書にのみ制限したい場合は、  
 この2箇所を **同時に** 修正すること。
 

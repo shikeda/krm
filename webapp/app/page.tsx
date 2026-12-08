@@ -4,27 +4,15 @@ import { useState, useCallback, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { SearchResult, SearchResponse } from '@/lib/types';
+import { SOURCES, DICT_LABELS, DICT_SHORT_LABELS, BADGE_CLASS, parseSource, ktbEntryTypeInfo, type Source } from '@/lib/sources';
 
-type Source = 'KRM' | 'TSJ';
-
-const DICT_LABELS: Record<Source, string> = {
-  KRM: '類聚名義抄（KRM）',
-  TSJ: '新撰字鏡（TSJ）',
-};
-
-const BADGE_CLASS: Record<Source, string> = {
-  KRM: 'bg-blue-100 text-blue-700',
-  TSJ: 'bg-amber-100 text-amber-700',
-};
 
 function SearchPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
-  const [source, setSource] = useState<Source>(
-    searchParams.get('source') === 'TSJ' ? 'TSJ' : 'KRM'
-  );
+  const [source, setSource] = useState<Source>(parseSource(searchParams.get('source')));
   const [itaiji, setItaiji] = useState(searchParams.get('itaiji') === '1');
   const [remarks, setRemarks] = useState(searchParams.get('remarks') === '1');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -64,7 +52,7 @@ function SearchPage() {
   useEffect(() => {
     const q   = searchParams.get('q');
     const it  = searchParams.get('itaiji') === '1';
-    const src = searchParams.get('source') === 'TSJ' ? 'TSJ' as const : 'KRM' as const;
+    const src = parseSource(searchParams.get('source'));
     const rm  = searchParams.get('remarks') === '1';
     if (q) {
       setQuery(q);
@@ -106,23 +94,24 @@ function SearchPage() {
           HDIC 辞書検索
         </h1>
         <p className="text-center text-sm text-gray-500 mb-6">
-          見出し字・定義文・和訓を全文検索できます
+          見出し字・定義文・和訓を全文検索できます（類聚名義抄の解読に、新撰字鏡・篆隷万象名義・宋本玉篇を参照できます）
         </p>
 
         {/* 辞書選択タブ */}
         <div className="flex rounded-lg border border-gray-200 mb-4 overflow-hidden text-sm">
-          {(['KRM', 'TSJ'] as const).map((src) => (
+          {SOURCES.map((src) => (
             <button
               key={src}
               type="button"
               onClick={() => handleSourceChange(src)}
-              className={`flex-1 py-2 px-4 font-medium transition-colors ${
+              className={`flex-1 py-2 px-2 font-medium transition-colors ${
                 source === src
                   ? 'bg-blue-600 text-white'
                   : 'bg-white text-gray-600 hover:bg-gray-50'
               }`}
             >
-              {DICT_LABELS[src]}
+              <span className="hidden sm:inline">{DICT_LABELS[src]}</span>
+              <span className="sm:hidden">{DICT_SHORT_LABELS[src]}</span>
             </button>
           ))}
         </div>
@@ -185,7 +174,7 @@ function SearchPage() {
                 複字見出しを検索するには、一字ずつ個別に検索するか、／ を挟んで「仿／佛」と入力してください。
               </li>
               <li>
-                「異体字を含めて検索」をチェックすると、新旧字体の違いを意識せず検索できます（例: 亜→亞、学→學）。KRM・TSJ 両方に対応。
+                「異体字を含めて検索」をチェックすると、新旧字体の違いを意識せず検索できます（例: 亜→亞、学→學）。全辞書（KRM・TSJ・KTB・SYP）に対応。
                 <br />
                 <span className="text-gray-400 text-xs">
                   異体字データ: 人間文化研究機構 異体漢字対応テーブル（CC-BY 4.0）
@@ -248,7 +237,7 @@ function SearchPage() {
                       >
                         {r.entry_id}
                       </Link>
-                      <span className={`ml-1.5 text-xs font-bold px-1 py-0.5 rounded ${BADGE_CLASS[r.source_id as Source] ?? ''}`}>
+                      <span className={`ml-1.5 text-xs font-bold px-1 py-0.5 rounded ${BADGE_CLASS[r.source_id] ?? ''}`}>
                         {r.source_id}
                       </span>
                     </td>
@@ -267,6 +256,14 @@ function SearchPage() {
                     </td>
                     <td className="px-3 py-2 border-b border-gray-100 text-gray-700">
                       <Link href={`/entry/${r.entry_id}?source=${r.source_id}`} className="block truncate">
+                        {r.source_id === 'KTB' && ktbEntryTypeInfo(r.entry_type) && (
+                          <span
+                            title={ktbEntryTypeInfo(r.entry_type)!.long}
+                            className={`mr-1.5 text-xs px-1 py-0.5 rounded align-middle ${ktbEntryTypeInfo(r.entry_type)!.cls}`}
+                          >
+                            {ktbEntryTypeInfo(r.entry_type)!.short}
+                          </span>
+                        )}
                         {r.remarks_only && (
                           <span className="mr-1.5 text-xs px-1 py-0.5 rounded bg-green-100 text-green-700 align-middle">
                             編者注にヒット
@@ -274,6 +271,14 @@ function SearchPage() {
                         )}
                         {r.definition_snippet}
                       </Link>
+                      {r.also_in && r.also_in.length > 0 && (
+                        <span className="block mt-0.5 text-xs text-gray-400">
+                          他にも収録:{' '}
+                          {r.also_in.map(src => (
+                            <span key={src} className={`mr-1 px-1 py-0.5 rounded ${BADGE_CLASS[src]}`}>{src}</span>
+                          ))}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}

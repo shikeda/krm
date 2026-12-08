@@ -23,8 +23,8 @@ git clone -b webapp https://github.com/shikeda/krm.git
 cd krm
 ```
 
-**新撰字鏡（TSJ）も検索する場合は、`HDIC` リポジトリを `krm` と同じ階層にcloneしてください。**
-`npm run setup-db`（手順5）が、TSJのTSVを `krm` の隣の `HDIC` フォルダから直接読み込みます。
+**新撰字鏡（TSJ）・篆隷万象名義（KTB）・宋本玉篇（SYP）も検索する場合は、`HDIC` リポジトリを `krm` と同じ階層にcloneしてください。**
+`npm run setup-db`（手順5）が、TSJ・KTB・SYPのTSVを `krm` の隣の `HDIC` フォルダから直接読み込みます。
 
 ```bash
 cd ..   # krm の親フォルダへ
@@ -41,12 +41,14 @@ git clone https://github.com/shikeda/HDIC.git
     ├── TSJ_entries.tsv
     ├── TSJ_definitions.tsv
     ├── TSJ_wakun.tsv
-    └── TSJ_ndl.tsv
+    ├── TSJ_ndl.tsv
+    ├── KTB.tsv
+    └── SYP.tsv
 ```
 
-- `HDIC` は `krm` の親フォルダ直下に置く（サブフォルダ不可）。上の4つのTSVが `HDIC` 直下に必要。
-- TSJは `krm.db` を経由しない。`HDIC` 側のTSVを更新したら、`npm run setup-db` を再実行するだけで反映される。
-- `HDIC` が見つからないと、`setup-db` はTSJの読み込みでエラーになる。
+- `HDIC` は `krm` の親フォルダ直下に置く（サブフォルダ不可）。上の6つのTSVが `HDIC` 直下に必要。
+- TSJ・KTB・SYPは `krm.db` を経由しない。`HDIC` 側のTSVを更新したら、`npm run setup-db` を再実行するだけで反映される。
+- `HDIC` が見つからないと、`setup-db` はTSJの読み込みでエラーになる（TSJ・KTB・SYPの読み込み）。
 
 **2. krm.dbを生成**
 
@@ -165,14 +167,30 @@ Ctrl+C
 | NDLリンク | 国立国会図書館デジタルコレクションへのリンク |
 | JKリンク | JapanKnowledge版日本国語大辞典へのリンク（北大プロキシ経由） |
 
-### 検索対象
+### 検索対象（辞書ごと）
+
+画面上部のタブで、類聚名義抄（KRM）・新撰字鏡（TSJ）・篆隷万象名義（KTB）・宋本玉篇（SYP）を切り替える。このアプリは KRM の解読を主目的とし、TSJ・KTB・SYP は参考の位置づけ。
+
+| 辞書 | 検索対象 | 備考 |
+|---|---|---|
+| KRM | 下記 | |
+| TSJ | 見出し字・定義文・和訓（歴史的仮名） | |
+| KTB | 見出し字・定義文（`TB_def`） | 結果一覧に `Entry_type`（隸書・篆書併存・埋字・脱字・玉篇由来など）のバッジを表示 |
+| SYP | 見出し字・定義文（`SY_def`） | |
+
+- KTB・SYP の索引は、1字ずつ空白で区切って登録している（`setup-db.ts`）。そのため定義文の**部分一致**で引ける（例:「於逸」で「於逸反」にヒット）。KRM・TSJ は従来の単語単位のため、この点が異なる。
+- KTB と SYP は `SYID` で結ばれ、詳細ページで相互に移動できる。
+- KRM の結果一覧には、同じ見出し字を持つ他辞書を「他にも収録: TSJ KTB SYP」と表示する（完全一致のみ）。詳細ページの「他の字書の同字項目」には、異体字グループ経由の一致も出す（「（異体字）」と表示）。
+- 画像・外部リンク（NDL・慶應など）は、KTB・SYP では扱わない。
+
+#### KRM の検索対象
 
 - 見出し字（hanzi_entry）
 - 定義文（definition_elements）
 - 和訓（wakun_elements）
 - 和訓の漢字表記（wakun_standard_hanzi・variant_hanzi_for_wakun の括弧内の字。例:「ウヘニ（於）」→「於」）。見出しが異体字（扵など）でも、標準表記（於）から和訓にたどり着ける。IDS・■〓を含む表記は対象外
 
-- 編者注（`krm_notes.remarks`）: KRM で「編者注（remarks）も検索する」にチェックしたときだけ対象（API は `remarks=1`）。既定はオフ。「広韻」「万象名義」のような引用元の名前が大量にヒットするのを避けるため。オンのとき、編者注だけにヒットした見出しには一覧に「編者注にヒット」と表示される。TSJ には適用されない
+- 編者注（`krm_notes.remarks`）: KRM で「編者注（remarks）も検索する」にチェックしたときだけ対象（API は `remarks=1`）。既定はオフ。「広韻」「万象名義」のような引用元の名前が大量にヒットするのを避けるため。オンのとき、編者注だけにヒットした見出しには一覧に「編者注にヒット」と表示される。TSJ・KTB・SYP には適用されない
 
 ---
 
@@ -212,7 +230,7 @@ Ctrl+C
 - 展開結果のうち IDS 語は FTS5 に渡さず、`krm_main.hanzi_entry` との完全一致で引く（`lib/db.ts` の `isIdsTerm` / `exactTerms`）。
 - クエリ全体が IDS 語のとき（例: `⿰■或` を直接入力）は、1字ずつに分解せず全体で `itaiji_groups` を引く。
   グループ未登録の IDS 語は、その語自体の完全一致のみ。
-- TSJ は従来どおり（IDS 語も FTS5 経由）。
+- TSJ・KTB・SYP は従来どおり（IDS 語も FTS5 経由）。
 - IDS 語を含む検索結果は `entry_id` 順（それ以外は FTS5 の `rank` 順）。
 
 ### ソースコードのライセンス
@@ -328,7 +346,7 @@ npm run dev
 
 - `next.config.ts`の`turbopack`は削除済み（better-sqlite3との相性問題のため）
 - `serverExternalPackages: ['better-sqlite3']`でwebpackがネイティブモジュールを正しく処理
-- `source_id = "KRM"`フィールドを型定義に持たせており、将来の他HDIC辞書追加に対応できる構造
+- 辞書は `lib/sources.ts` の `SOURCES`（KRM・TSJ・KTB・SYP）で定義。`source_id` で辞書を識別する
 
 ---
 

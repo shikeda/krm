@@ -1,3 +1,5 @@
+import type { Source } from './sources';
+
 export interface Entry {
   entry_id: string;
   hanzi_id: string;
@@ -35,7 +37,9 @@ export interface SearchResult {
   volume_name: string;
   radical_name: string;
   definition_snippet: string;
-  source_id: 'KRM' | 'TSJ';
+  source_id: Source;
+  entry_type?: string | null; // KTB の Entry_type（結果一覧のバッジ用）
+  also_in?: Source[];         // KRM 結果のみ: 同じ見出し字を持つ他の辞書
   remarks_only?: boolean; // 編者注（remarks）だけにヒットした（remarks 検索オン時のみ）
 }
 
@@ -48,6 +52,7 @@ export interface EntryDetail extends Entry {
   notes: Note[];
   wakunList: Wakun[];
   ndl_url: string | null;
+  crossRefs: CrossRef[];
 }
 
 // ===== TSJ-specific types =====
@@ -84,4 +89,48 @@ export interface TsjEntryDetail {
   wakunList: TsjWakun[];
   ndl_url: string | null;
   nijl_url: string | null;
+  crossRefs: CrossRef[];
+}
+
+// ===== KTB / SYP types =====
+
+// 同じ見出し字（異体字を含む）を持つ他辞書の項目
+export interface CrossRef {
+  source_id: Source;
+  entry_id: string;
+  hanzi_entry: string;
+  variant: boolean;         // true: 異体字グループ経由で一致（見出し字が異なる）
+  entry_type?: string | null;
+  snippet: string;
+}
+
+export interface KtbEntryDetail {
+  source_id: 'KTB';
+  entry_id: string;         // TBID
+  hanzi_entry: string;
+  volume_name: string;      // TB_vol_radical
+  radical_name: string;     // TB_radical
+  entry_type: string | null;
+  entry_diff: string | null;
+  definition: string | null;
+  remarks: string | null;
+  syp: { entry_id: string; hanzi_entry: string; snippet: string } | null; // SYID で結ぶ宋本玉篇の項目
+  Lv_page: string | null;
+  Zang_page: string | null;
+  crossRefs: CrossRef[];
+}
+
+export interface SypEntryDetail {
+  source_id: 'SYP';
+  entry_id: string;         // SYID
+  hanzi_entry: string;
+  volume_name: string;      // SY_vol_radical
+  radical_name: string;     // SY_radical
+  Entry_original: string | null;
+  definition: string | null;
+  remarks: string | null;
+  KSY_diff: string | null;
+  Zang_page: string | null;
+  ktb: { entry_id: string; hanzi_entry: string; entry_type: string | null }[]; // この SYID を持つ KTB 項目
+  crossRefs: CrossRef[];
 }
