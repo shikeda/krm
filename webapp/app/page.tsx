@@ -221,6 +221,9 @@ function SearchPage() {
                   <th className="text-left px-3 py-2 font-semibold border-b border-gray-200 w-28">ID</th>
                   <th className="text-left px-3 py-2 font-semibold border-b border-gray-200 w-20">見出し字</th>
                   <th className="text-left px-3 py-2 font-semibold border-b border-gray-200 w-28">巻名・部首</th>
+                  {results.some(r => r.kazama_location) && (
+                    <th className="text-left px-3 py-2 font-semibold border-b border-gray-200 w-28">風間書房所在</th>
+                  )}
                   <th className="text-left px-3 py-2 font-semibold border-b border-gray-200">定義（先頭80字）</th>
                 </tr>
               </thead>
@@ -254,6 +257,11 @@ function SearchPage() {
                         {r.volume_name}・{r.radical_name}
                       </Link>
                     </td>
+                    {results.some(x => x.kazama_location) && (
+                      <td className="px-3 py-2 border-b border-gray-100 font-mono text-xs text-gray-600">
+                        {r.kazama_location ?? ''}
+                      </td>
+                    )}
                     <td className="px-3 py-2 border-b border-gray-100 text-gray-700">
                       <Link href={`/entry/${r.entry_id}?source=${r.source_id}`} className="block truncate">
                         {r.source_id === 'KTB' && ktbEntryTypeInfo(r.entry_type) && (

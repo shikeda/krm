@@ -37,6 +37,7 @@ export interface SearchResult {
   volume_name: string;
   radical_name: string;
   definition_snippet: string;
+  kazama_location?: string | null; // KRM のみ: 風間書房本の所在（原本に戻るための位置）
   source_id: Source;
   entry_type?: string | null; // KTB の Entry_type（結果一覧のバッジ用）
   also_in?: Source[];         // KRM 結果のみ: 同じ見出し字を持つ他の辞書

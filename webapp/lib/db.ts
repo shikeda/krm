@@ -66,7 +66,7 @@ export function searchEntries(query: string, limit = 50, offset = 0, exactTerms:
       : `m.hanzi_entry IN (${exactClause(exactTerms)})`;
     const params: (string | number)[] = query ? [query, ...exactTerms] : [...exactTerms];
     return db.prepare(`
-      SELECT m.entry_id, m.hanzi_entry, m.volume_name, m.radical_name,
+      SELECT m.entry_id, m.hanzi_entry, m.volume_name, m.radical_name, m.kazama_location,
              substr(m.definition, 1, 80) as definition_snippet,
              'KRM' as source_id
       FROM krm_main m
@@ -77,7 +77,7 @@ export function searchEntries(query: string, limit = 50, offset = 0, exactTerms:
   }
   // FTS5 search
   const stmt = db.prepare(`
-    SELECT m.entry_id, m.hanzi_entry, m.volume_name, m.radical_name,
+    SELECT m.entry_id, m.hanzi_entry, m.volume_name, m.radical_name, m.kazama_location,
            substr(m.definition, 1, 80) as definition_snippet,
            'KRM' as source_id
     FROM krm_fts f
