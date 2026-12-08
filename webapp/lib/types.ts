@@ -36,6 +36,7 @@ export interface SearchResult {
   radical_name: string;
   definition_snippet: string;
   source_id: 'KRM' | 'TSJ';
+  remarks_only?: boolean; // 編者注（remarks）だけにヒットした（remarks 検索オン時のみ）
 }
 
 export interface SearchResponse {

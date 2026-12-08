@@ -22,6 +22,36 @@ export function isIdsTerm(t: string): boolean {
   return /[\u2FF0-\u2FFF\u25A0\u3013]/.test(t);
 }
 
+// remarks 以外の FTS 列。remarks を検索対象に含めないときの列フィルタに使う
+const NON_REMARKS_COLS = '{hanzi_entry definition wakun_forms wakun_hanzi}';
+
+export function restrictToNonRemarks(q: string): string {
+  return q ? `${NON_REMARKS_COLS}: (${q})` : q;
+}
+
+// remarks 込みで検索したとき、remarks だけにヒットした見出しに remarks_only を付ける
+// （remarks 以外の列、または hanzi_entry 完全一致でもヒットする見出しは付けない）
+export function markRemarksOnly(
+  results: SearchResult[],
+  query: string,
+  exactTerms: string[] = []
+): SearchResult[] {
+  if (results.length === 0 || !query) return results;
+  const db = getDb();
+  const ids = results.map(r => r.entry_id);
+  const ph = ids.map(() => '?').join(',');
+  const hit = new Set(
+    (db.prepare(
+      `SELECT entry_id FROM krm_fts WHERE krm_fts MATCH ? AND entry_id IN (${ph})`
+    ).all(restrictToNonRemarks(query), ...ids) as { entry_id: string }[]).map(r => r.entry_id)
+  );
+  const exact = new Set(exactTerms);
+  return results.map(r => ({
+    ...r,
+    remarks_only: !hit.has(r.entry_id) && !exact.has(r.hanzi_entry),
+  }));
+}
+
 function exactClause(exact: string[]): string {
   return exact.map(() => '?').join(',');
 }

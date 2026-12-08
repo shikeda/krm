@@ -26,6 +26,7 @@ function SearchPage() {
     searchParams.get('source') === 'TSJ' ? 'TSJ' : 'KRM'
   );
   const [itaiji, setItaiji] = useState(searchParams.get('itaiji') === '1');
+  const [remarks, setRemarks] = useState(searchParams.get('remarks') === '1');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -33,7 +34,7 @@ function SearchPage() {
   const [searched, setSearched] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
 
-  const runSearch = useCallback(async (q: string, useItaiji: boolean, src: Source) => {
+  const runSearch = useCallback(async (q: string, useItaiji: boolean, src: Source, useRemarks: boolean) => {
     if (!q.trim()) return;
     setLoading(true);
     setError(null);
@@ -41,6 +42,7 @@ function SearchPage() {
     try {
       const params = new URLSearchParams({ q, source: src });
       if (useItaiji) params.set('itaiji', '1');
+      if (useRemarks && src === 'KRM') params.set('remarks', '1');
       const res = await fetch(`/api/search?${params}`);
       if (!res.ok) {
         const data = await res.json();
@@ -63,36 +65,39 @@ function SearchPage() {
     const q   = searchParams.get('q');
     const it  = searchParams.get('itaiji') === '1';
     const src = searchParams.get('source') === 'TSJ' ? 'TSJ' as const : 'KRM' as const;
+    const rm  = searchParams.get('remarks') === '1';
     if (q) {
       setQuery(q);
       setItaiji(it);
       setSource(src);
-      runSearch(q, it, src);
+      setRemarks(rm);
+      runSearch(q, it, src, rm);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const pushUrl = useCallback((q: string, useItaiji: boolean, src: Source) => {
+  const pushUrl = useCallback((q: string, useItaiji: boolean, src: Source, useRemarks: boolean) => {
     const params = new URLSearchParams({ q, source: src });
     if (useItaiji) params.set('itaiji', '1');
+    if (useRemarks && src === 'KRM') params.set('remarks', '1');
     router.push(`?${params.toString()}`, { scroll: false });
   }, [router]);
 
   const handleSearch = useCallback(async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!query.trim()) return;
-    pushUrl(query, itaiji, source);
-    await runSearch(query, itaiji, source);
-  }, [query, itaiji, source, pushUrl, runSearch]);
+    pushUrl(query, itaiji, source, remarks);
+    await runSearch(query, itaiji, source, remarks);
+  }, [query, itaiji, source, remarks, pushUrl, runSearch]);
 
   // 辞書切替時に既存クエリを再検索
   const handleSourceChange = useCallback((newSrc: Source) => {
     setSource(newSrc);
     if (query.trim() && searched) {
-      pushUrl(query, itaiji, newSrc);
-      runSearch(query, itaiji, newSrc);
+      pushUrl(query, itaiji, newSrc, remarks);
+      runSearch(query, itaiji, newSrc, remarks);
     }
-  }, [query, itaiji, searched, pushUrl, runSearch]);
+  }, [query, itaiji, remarks, searched, pushUrl, runSearch]);
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-8 w-full flex flex-col min-h-screen">
@@ -148,6 +153,17 @@ function SearchPage() {
             />
             異体字を含めて検索
           </label>
+          {source === 'KRM' && (
+            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none w-fit mt-1">
+              <input
+                type="checkbox"
+                checked={remarks}
+                onChange={(e) => setRemarks(e.target.checked)}
+                className="w-4 h-4 accent-blue-600"
+              />
+              編者注（remarks）も検索する
+            </label>
+          )}
         </form>
 
         <div className="mb-4 border border-gray-200 rounded">
@@ -183,7 +199,7 @@ function SearchPage() {
                 カタカナで入力すると定義文中の音注・和訓表記にヒットします。活用語は終止形で入力してください。
               </li>
               <li>
-                編者注（remarks）は検索対象外です。
+                編者注（remarks: 校訂根拠・広韻の引用など）は、KRM で「編者注（remarks）も検索する」をチェックしたときだけ検索対象になります。編者注だけにヒットした見出しには「編者注にヒット」と表示されます。
               </li>
               <li>
                 表示件数は最大50件です。51件以上ヒットした場合は「X件中50件を表示しています」と表示されます。検索語を絞り込んで再検索してください。
@@ -251,6 +267,11 @@ function SearchPage() {
                     </td>
                     <td className="px-3 py-2 border-b border-gray-100 text-gray-700">
                       <Link href={`/entry/${r.entry_id}?source=${r.source_id}`} className="block truncate">
+                        {r.remarks_only && (
+                          <span className="mr-1.5 text-xs px-1 py-0.5 rounded bg-green-100 text-green-700 align-middle">
+                            編者注にヒット
+                          </span>
+                        )}
                         {r.definition_snippet}
                       </Link>
                     </td>
