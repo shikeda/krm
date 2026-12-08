@@ -260,6 +260,15 @@ for (const { file, table } of tsjFiles) {
   console.log(`  TSJ: ${count} rows → ${table}`);
 }
 
+// 国文学研究資料館の旧ドメイン kotenseki.nijl.ac.jp は、証明書が dbrec.nijl.ac.jp 用になっており、
+// ブラウザが警告を出す（2026-12 確認）。同じパスで開ける新ドメイン kokusho.nijl.ac.jp に置き換える。
+// HDIC 側の TSJ_ndl.tsv が直れば、この置換は対象がなくなるだけで害はない。
+const nijlFixed = dst.prepare(
+  `UPDATE tsj_ndl SET NIJL_Shoryobu_micro = replace(NIJL_Shoryobu_micro, '//kotenseki.nijl.ac.jp/', '//kokusho.nijl.ac.jp/')
+   WHERE NIJL_Shoryobu_micro LIKE '%//kotenseki.nijl.ac.jp/%'`
+).run().changes;
+console.log(`  TSJ: NIJL の URL を kokusho.nijl.ac.jp に置換: ${nijlFixed} 件`);
+
 dst.exec(`CREATE INDEX IF NOT EXISTS idx_tsj_entries_sjid  ON tsj_entries(SJID)`);
 dst.exec(`CREATE INDEX IF NOT EXISTS idx_tsj_entries_sj2id ON tsj_entries(SJ2ID)`);
 dst.exec(`CREATE INDEX IF NOT EXISTS idx_tsj_def_tsj2id    ON tsj_definitions(TSJ2ID)`);
