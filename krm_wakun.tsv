@@ -7,9 +7,9 @@
 # anonymous Buddhist monk, the latter half of the 12th century.
 #
 # krm_wakun.tsv
-# Version: 1.2.59
+# Version: 1.2.60
 # Date: June 11, 2024
-# Last update : December 9, 2026
+# Last update : December 10, 2026
 #
 # This file is a new version of KRM_wakun.tsv with updated specifications.
 # The version number of KRM.tsv was 1.1.97, and it was last updated on March 17, 2025.
@@ -28075,8 +28075,8 @@ F23815_02	F23815_02	K08034311	荏／苒	エ（H）	え	エ（荏苒）			2002007
 F23815_03	F23815_03	K08034311	荏／苒	タチマチ	たちまち	タチマチ（荏苒）			200202a0983d122VnbUN
 F23815_04	F23815_04	K08034311	荏／苒	ヤハラカナリ	やはらかなり	ヤハラカ（荏苒）			200204401d40m860e9yd
 F23815_06	F23815_06	K08034311	荏／苒	ヘヽヤカニシテ	へへやかにして	ヘヘヤカニシテ（荏苒）			200203c89f5djNRg2rnh
-F23815_07	F23815_07	K08034311	荏／苒	ナソ	なぞ	ナゾ（荏苒）			20020321f925u0vPE2gD
-F23815_08	F23815_08	K08034311	荏／苒	ナヲ	なほ	ナホ（荏苒）			2002031ab7baIDghsJ2B
+F23815_07	F23815_07	K08034311	荏／苒	ナソ	なぞ	ナゾ（苒）			20020321f925u0vPE2gD
+F23815_08	F23815_08	K08034311	荏／苒	ナヲ	なほ	ナホ（苒）			2002031ab7baIDghsJ2B
 F23815_10	F23815_10	K08034311	荏／苒	ツキハヘタリ	つきはへたり	ツキハヘタリ（荏苒）			null
 F23815_11	F23815_11	K08034311	荏／苒	シヽヤカンシテ（LHVH____）	しじやかんして	シジヤカンシテ（荏苒）			null
 F23815_12	F23815_12	K08034311	荏／苒	ヘヽヤカンシテ（LL_____）	へへやかんして	ヘヘヤカンシテ（荏苒）			200203c89f5djNRg2rnh
