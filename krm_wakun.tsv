@@ -7,9 +7,9 @@
 # anonymous Buddhist monk, the latter half of the 12th century.
 #
 # krm_wakun.tsv
-# Version: 1.2.60
+# Version: 1.2.61
 # Date: June 11, 2024
-# Last update : December 10, 2026
+# Last update : December 12, 2026
 #
 # This file is a new version of KRM_wakun.tsv with updated specifications.
 # The version number of KRM.tsv was 1.1.97, and it was last updated on March 17, 2025.
@@ -33588,7 +33588,7 @@ F28779_10	F28779_10	K09104120	驤	ノス	のす	ノス（驤）			2002034a2f19Yn
 F28779_11	F28779_11	K09104120	驤	ウツク	うづく	ウヅク（驤）			null
 F28783_04	F28783_04	K09104311	驪／驪	*クロシ	くろし	クロシ（驪）			2002014bc1d5LSsisn7w
 F28783_06	F28783_06	K09104311	驪／驪	*クロミトリノムマ	くろみとりのむま	クロミトリノムマ（驪）			2002014db6058QaneinT
-F28784_01	F28784_01	K09104331	青／ー（驪）	アヲクロナリ（HH____）	あをぐろなり	アヲグロ（青驪）			2002000523f1gc7yH4qA
+F28784_01	F28784_01	K09104331	青／ー（驪）	アヲクロナリ（HH____）	あをぐろ	アヲグロ（青驪）			2002000523f1gc7yH4qA
 F28788_03	F28788_03	K09104430	䮍	タヲヤカナリ	たをやかなり	タヲヤカ（䮍）			2002029607ceSeOsefl1
 F28790_05	F28790_05	K09104521	𩥵／驂	ソヒムマ（HH__）	そひむま	ソヒムマ（驂）		ソヒムマ（𩥵）	200202734279JIdXBw1i
 F28791_01	F28791_01	K09104540	𮪚	ノリ物	のりもの	ノリモノ（𮪚）			2002034e9c306049kax9
