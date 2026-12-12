@@ -7,9 +7,9 @@
 # anonymous Buddhist monk, the latter half of the 12th century.
 #
 # krm_wakun.tsv
-# Version: 1.2.64
+# Version: 1.2.65
 # Date: June 11, 2024
-# Last update : December 12, 2026
+# Last update : December 13, 2026
 #
 # This file is a new version of KRM_wakun.tsv with updated specifications.
 # The version number of KRM.tsv was 1.1.97, and it was last updated on March 17, 2025.
@@ -31028,7 +31028,7 @@ F26519_03	F26519_03	K09002711	兪／⿱亼⿰舟刂	イヨヽヽ（HH__）	い�
 F26519_04	F26519_04	K09002711	兪／⿱亼⿰舟刂	シカルヲ（LL__）	しかるを	シカルヲ（兪）			200201d88ba5BmCkSC5C
 F26519_05	F26519_05	K09002711	兪／⿱亼⿰舟刂	マサル	まさる	マサル（兪）			200203ee8065WmZy53m5
 F26519_06	F26519_06	K09002711	兪／⿱亼⿰舟刂	シカリ（LLH）	しかり	シカリ（兪）			200201d863896RLgQEPx
-F26519_07	F26519_07	K09002711	兪／⿱亼⿰舟刂	シカナリ（LL__）	しかなり	シカ（兪）			200201d6a3d87k7QHd8V
+F26519_07	F26519_07	K09002711	兪／⿱亼⿰舟刂	シカナリ（LL__）	しかなり	シカ（兪）		シカ（俞）	200201d6a3d87k7QHd8V
 F26519_08	F26519_08	K09002711	兪／⿱亼⿰舟刂	タトヒ	たとひ	タトヒ（兪）			200202a3aa80Mjn4rt3z
 F26520_02	F26520_02	K09002730	介	オホキニス（LL___、ニ-ナリ）	おほき	オホキ（介）			2002008dedc90gl611c8
 F26520_03	F26520_03	K09002730	介	タスク（LL_）	たすく	タスク（介）			2002029da95edAdXmZf1
