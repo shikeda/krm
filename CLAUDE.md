@@ -104,3 +104,10 @@ Files prefixed with uppercase `KRM_` are the old specification (v1.1.x). Files p
 - mv（移動）
 - 本番データファイルへの書き込み
 
+## 環境・利用可能ツール
+
+- **Rust (`rustc`, `cargo`)**: 環境で利用可能と確認できた場合、処理速度が重要なツール作成や大規模データの照合では Python の代わりに Rust の採用を検討してよい。利用不可の場合は Python を使用する。
+- **CLIツール (`rg`, `qsv`)**:
+  - テキスト検索は `rg` (ripgrep) が利用可能なら優先して使用する（不可なら `grep`）。
+  - TSVの検品・集計・加工は `qsv` が利用可能なら優先して使用する（不可なら Python / `awk`）。
+  - `qsv` 実行時は `#` コメント行をスキップするため、環境変数 `QSV_COMMENT_CHAR='#'` が未設定であればコマンド先頭で付与する。
