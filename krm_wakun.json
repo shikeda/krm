@@ -90787,7 +90787,7 @@
         "wakun_elements": "コトニ-ナリ",
         "wakun_form": "ことに",
         "wakun_standard_hanzi": "コトニ（異）",
-        "wakun_variant_in_hanzi": "コト（異）",
+        "wakun_variant_in_hanzi": "コトナリ（異）",
         "variant_hanzi_for_wakun": "",
         "japan_knowledge_id": "2002019a08987Q1nzl50"
     },
@@ -90798,7 +90798,7 @@
         "hanzi_entry": "異",
         "wakun_elements": "コトニ-ナリ",
         "wakun_form": "ことなり",
-        "wakun_standard_hanzi": "コト（異）",
+        "wakun_standard_hanzi": "コトナリ（異）",
         "wakun_variant_in_hanzi": "コトニ（異）",
         "variant_hanzi_for_wakun": "",
         "japan_knowledge_id": "20020198c7b8OBfE2e81"
@@ -158769,7 +158769,7 @@
         "wakun_standard_hanzi": "コトナリ（異）",
         "wakun_variant_in_hanzi": "",
         "variant_hanzi_for_wakun": "",
-        "japan_knowledge_id": "null"
+        "japan_knowledge_id": "20020198c7b8OBfE2e81"
     },
     {
         "wakun_id": "F10521_03",
