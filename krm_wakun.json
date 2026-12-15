@@ -110203,7 +110203,7 @@
         "wakun_elements": "ヒトヽナル-リ（L_HHL-_）",
         "wakun_form": "ひととなる",
         "wakun_standard_hanzi": "ヒトトナル（長）",
-        "wakun_variant_in_hanzi": "ヒトト（長）",
+        "wakun_variant_in_hanzi": "ヒトトナリ（長）",
         "variant_hanzi_for_wakun": "",
         "japan_knowledge_id": "2002038b3f1b95qQ5c3J"
     },
@@ -110213,11 +110213,11 @@
         "kazama_location": "K03033120",
         "hanzi_entry": "長",
         "wakun_elements": "ヒトヽナル-リ（L_HHL-_）",
-        "wakun_form": "ひととなり",
-        "wakun_standard_hanzi": "ヒトト（長）",
+        "wakun_form": "ひととなる",
+        "wakun_standard_hanzi": "ヒトトナリ（長）",
         "wakun_variant_in_hanzi": "ヒトトナル（長）",
         "variant_hanzi_for_wakun": "",
-        "japan_knowledge_id": "2002038dc6c1wrlhCxCB"
+        "japan_knowledge_id": "2002038b3f1b95qQ5c3J"
     },
     {
         "wakun_id": "F06854_04",
@@ -110369,11 +110369,11 @@
         "kazama_location": "K03033231",
         "hanzi_entry": "長／生",
         "wakun_elements": "ヒトヽナリ",
-        "wakun_form": "ひととなり",
-        "wakun_standard_hanzi": "ヒトト（長生）",
-        "wakun_variant_in_hanzi": "",
+        "wakun_form": "ひととなる",
+        "wakun_standard_hanzi": "ヒトトナル（長生）",
+        "wakun_variant_in_hanzi": "ヒトトナリ（長生）",
         "variant_hanzi_for_wakun": "",
-        "japan_knowledge_id": "2002038dc6c1wrlhCxCB"
+        "japan_knowledge_id": "2002038b3f1b95qQ5c3J"
     },
     {
         "wakun_id": "F06860_01",
@@ -435869,11 +435869,11 @@
         "kazama_location": "K10125830",
         "hanzi_entry": "覃",
         "wakun_elements": "*人トナリ",
-        "wakun_form": "ひととなり",
-        "wakun_standard_hanzi": "ヒトトナリ（覃）",
-        "wakun_variant_in_hanzi": "",
+        "wakun_form": "ひととなる",
+        "wakun_standard_hanzi": "ヒトトナル（覃）",
+        "wakun_variant_in_hanzi": "ヒトトナリ（覃）",
         "variant_hanzi_for_wakun": "",
-        "japan_knowledge_id": "2002038dc6c1wrlhCxCB"
+        "japan_knowledge_id": "2002038b3f1b95qQ5c3J"
     },
     {
         "wakun_id": "F32527_01",
