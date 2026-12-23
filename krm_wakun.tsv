@@ -7,9 +7,9 @@
 # anonymous Buddhist monk, the latter half of the 12th century.
 #
 # krm_wakun.tsv
-# Version: 1.2.81
+# Version: 1.2.82
 # Date: June 11, 2024
-# Last update : December 23, 2026
+# Last update : December 24, 2026
 #
 # This file is a new version of KRM_wakun.tsv with updated specifications.
 # The version number of KRM.tsv was 1.1.97, and it was last updated on March 17, 2025.
@@ -2549,7 +2549,7 @@ F01142_08	F01142_08	K01048820	迺	ユク	ゆく	ユク（迺）			20020447be39Z4
 F01142_09	F01142_09	K01048820	迺	シメ	しめ	シメ（迺）			200201f69bedoE9fjVcw
 F01143_04	F01143_04	K01048840	遦	ユク	ゆく	ユク（遦）			20020447be39Z4Y8rP88
 F01143_05	F01143_05	K01048840	遦	トホス	とほす	トホス（遦）			200203000956kFd9gfV2
-F01144_02	F01144_02	K01049120	暹	スヽク	すすく	ススク（暹）			2002024932490NH1lfDh
+F01144_02	F01144_02	K01049120	暹	スヽク	すすく	ススク（暹）			null
 F01144_03	F01144_03	K01049120	暹	アキラカナリ	あきらかなり	アキラカ（暹）			null
 F01144_04	F01144_04	K01049120	暹	エラフ	えらぶ	エラブ（暹）			null
 F01144_05	F01144_05	K01049120	暹	メクル	めぐる	メグル（暹）			2002041d8ec6p58eI7oW
